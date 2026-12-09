@@ -1,4 +1,5 @@
 import { CalendarDays, Clock, MapPin, Truck, Lock, Utensils, Inbox, ArrowLeft, HandHeart, XCircle } from 'lucide-react'
+import { useState } from 'react'
 import { useStore } from '../lib/store.tsx'
 import { canSeeCoordination, closeRequest, contributionsFor, isOpenForPledges, progressOf } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -10,6 +11,7 @@ import NotFound from './NotFound.tsx'
 
 export default function RequestDetail({ id }: { id: string }) {
   const { state, session, update, toast } = useStore()
+  const [confirmClose, setConfirmClose] = useState(false)
   const req = state.requests.find((r) => r.id === id)
   if (!req) return <NotFound what="request" />
   const org = state.organizations.find((o) => o.id === req.orgId)!
@@ -116,20 +118,32 @@ export default function RequestDetail({ id }: { id: string }) {
                 <h2 id="incoming" className="text-2xl font-semibold">
                   Contributions <span className="text-muted">({all.length})</span>
                 </h2>
-                {!req.closed && p.status !== 'delivered' && (
-                  <Button
-                    variant="danger"
-                    onClick={() => {
-                      if (window.confirm('Close this request? Donors won’t be able to make new pledges. Existing contributions stay as they are.')) {
-                        update((s) => closeRequest(s, req.id, org.id))
-                        toast('Request closed to new pledges.', 'info')
-                      }
-                    }}
-                  >
+                {!req.closed && p.status !== 'delivered' && !confirmClose && (
+                  <Button variant="danger" onClick={() => setConfirmClose(true)}>
                     <XCircle className="size-4" aria-hidden /> Close request
                   </Button>
                 )}
               </div>
+              {confirmClose && (
+                <div className="animate-rise mb-4 rounded-xl border border-danger/30 bg-danger-tint p-4">
+                  <p className="font-semibold text-danger">Close this request to new pledges?</p>
+                  <p className="mt-1 text-sm text-ink/85">Existing contributions stay as they are. You can still accept them and confirm deliveries.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
+                      variant="danger"
+                      autoFocus
+                      onClick={() => {
+                        update((s) => closeRequest(s, req.id, org.id))
+                        setConfirmClose(false)
+                        toast('Request closed to new pledges.', 'info')
+                      }}
+                    >
+                      Yes, close request
+                    </Button>
+                    <Button variant="ghost" onClick={() => setConfirmClose(false)}>Keep it open</Button>
+                  </div>
+                </div>
+              )}
               {sorted.length ? (
                 <ul className="grid gap-2.5">
                   {sorted.map((c) => (

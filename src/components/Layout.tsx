@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Compass, LayoutDashboard, HeartHandshake, UserRound, RotateCcw, FlaskConical } from 'lucide-react'
 import { useStore } from '../lib/store.tsx'
 import { href } from '../lib/router.tsx'
@@ -38,11 +38,11 @@ export function Layout({ route, children }: { route: string[]; children: ReactNo
   ]
   const active = (m: string[]) => m.includes(route[0] ?? '')
 
+  const [confirmReset, setConfirmReset] = useState(false)
   const onReset = () => {
-    if (window.confirm('Reset all demo data to the starting sample? Your changes in this browser will be cleared.')) {
-      resetDemo()
-      toast('Demo data reset to the starting sample.', 'info')
-    }
+    resetDemo()
+    setConfirmReset(false)
+    toast('Demo data reset to the starting sample.', 'info')
   }
 
   return (
@@ -59,9 +59,17 @@ export function Layout({ route, children }: { route: string[]; children: ReactNo
               <strong className="font-semibold">Demo environment.</strong> Organizations, donors and numbers are sample data, not real activity.
             </span>
           </p>
-          <button onClick={onReset} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2 font-semibold text-amber hover:bg-white/10">
-            <RotateCcw className="size-3.5" aria-hidden /> Reset
-          </button>
+          {confirmReset ? (
+            <span className="flex shrink-0 items-center gap-1" role="group" aria-label="Confirm reset">
+              <span className="hidden sm:inline">Clear your changes?</span>
+              <button onClick={onReset} autoFocus className="min-h-8 rounded-md bg-amber px-2.5 font-semibold text-ink">Yes, reset</button>
+              <button onClick={() => setConfirmReset(false)} className="min-h-8 rounded-md px-2 font-semibold text-cream hover:bg-white/10">Cancel</button>
+            </span>
+          ) : (
+            <button onClick={() => setConfirmReset(true)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2 font-semibold text-amber hover:bg-white/10">
+              <RotateCcw className="size-3.5" aria-hidden /> Reset
+            </button>
+          )}
         </div>
       </div>
 
