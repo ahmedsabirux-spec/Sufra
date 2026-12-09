@@ -11,3 +11,12 @@ createRoot(document.getElementById('root')!).render(
     </StoreProvider>
   </StrictMode>,
 )
+
+// Register the service worker only where it can work: a real origin over HTTPS/localhost, not a sandboxed preview frame.
+if ('serviceWorker' in navigator && window.isSecureContext && import.meta.env.PROD && window.self === window.top) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* installation is optional; the app works without it */
+    })
+  })
+}

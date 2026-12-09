@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Fraunces;src:url(/home/claude/sufra/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2);font-weight:100 900}
+@font-face{font-family:Fraunces;font-style:italic;src:url(/home/claude/sufra/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2);font-weight:100 900}
+@font-face{font-family:Inter;src:url(/home/claude/sufra/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:SG;src:url(/home/claude/sufra/node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2);font-weight:300 700}
+*{box-sizing:border-box;margin:0}body{font-family:Inter;width:1440px;background:#ddd}
+.lbl{font:600 14px Inter;letter-spacing:.04em;padding:14px 32px;background:#111;color:#fff}
+/* ---------- A: Shared Table ---------- */
+.a{background:#F7F3E8;color:#252B28;padding:40px 64px 56px;position:relative;overflow:hidden}
+.a nav{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:500}
+.a .logo{font:600 30px Fraunces;color:#153B33;letter-spacing:-.02em}
+.a nav span{margin-left:28px}.a .cta{background:#153B33;color:#F7F3E8;padding:12px 20px;border-radius:999px}
+.a .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;margin-top:56px;align-items:center}
+.a h1{font:500 92px/0.95 Fraunces;font-variation-settings:"SOFT" 100,"opsz" 144;color:#153B33;letter-spacing:-.035em}
+.a h1 em{color:#C0782A;font-style:italic}
+.a p.lead{font-size:20px;line-height:1.55;margin-top:24px;max-width:520px;color:#4a524e}
+.a .btns{margin-top:32px;display:flex;gap:12px}.a .b1{background:#E8A94A;color:#252B28;font-weight:600;padding:16px 26px;border-radius:999px}.a .b2{border:1.5px solid #153B33;padding:15px 24px;border-radius:999px;font-weight:600;color:#153B33}
+.a .table{background:#EFE3C8;border-radius:28px;padding:28px;box-shadow:inset 0 0 0 10px #E8D7B0}
+.a .runner{background:#7A2E1F;height:46px;border-radius:6px;margin:14px 0;background-image:repeating-linear-gradient(90deg,#7A2E1F 0 18px,#8E3A27 18px 22px,#E8A94A 22px 25px,#8E3A27 25px 29px)}
+.a .row{display:flex;justify-content:space-between}.a .pl{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #d9c89f}
+.a .pl.f{background:radial-gradient(circle at 45% 40%,#F6E2B5 0 40%,#D9A24E 41% 55%,#fff 56%)}
+.a .pl.e{background:transparent;border:2px dashed #C9B68A;box-shadow:none}
+.a .note{margin-top:18px;display:flex;justify-content:space-between;align-items:end;font-size:14px;color:#5a504a}
+.a .big{font:600 56px Fraunces;color:#153B33;line-height:1}
+.a .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.a .card{background:#FFFDF8;border-radius:20px;overflow:hidden}.a .ph{height:150px;background:linear-gradient(135deg,#E3C38A,#C0782A)}
+.a .ph.g{background:linear-gradient(135deg,#C9D9B5,#6E8F4E)}.a .ph.d{background:linear-gradient(135deg,#8E5A3A,#4B2A1E)}
+.a .ci{padding:18px 20px}.a .ci h3{font:600 22px Fraunces;color:#153B33}.a .ci small{color:#6b6460}
+.a .bar{height:6px;background:#EADFC6;border-radius:9px;margin:12px 0}.a .bar i{display:block;height:100%;width:60%;background:#153B33;border-radius:9px}
+/* ---------- B: Community in Motion ---------- */
+.b{background:#153B33;color:#F7F3E8;padding:40px 64px 56px;font-family:SG}
+.b nav{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.b .logo{font:700 26px SG;letter-spacing:-.04em}.b .logo i{color:#E8A94A;font-style:normal}
+.b nav span{margin-left:24px;opacity:.85}.b .cta{background:#E8A94A;color:#153B33;padding:11px 18px;border-radius:8px;font-weight:700;opacity:1!important}
+.b .hero>div{min-width:0}.b .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;margin-top:56px}
+.b h1{font:700 84px/0.92 SG;letter-spacing:-.05em;text-transform:none}
+.b h1 span{background:#E8A94A;color:#153B33;padding:0 10px}
+.b p.lead{font:400 19px/1.5 Inter;opacity:.85;margin-top:24px;max-width:540px}
+.b .counter{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:36px}
+.b .counter div{background:#1F5D4E;padding:18px}.b .counter b{display:block;font:700 40px SG}.b .counter small{font:500 12px Inter;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.b .grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px;background:#0F2D27;padding:24px;border-radius:4px;transform:rotate(-2deg)}
+.b .grid i{aspect-ratio:1;border-radius:50%;background:#2A4A43}.b .grid i.f{background:#E8A94A}.b .grid i.ac{background:#5FB39A}
+.b .feed{margin-top:22px;display:grid;gap:8px}.b .feed div{background:#F7F3E8;color:#153B33;padding:12px 16px;font:500 14px Inter;display:flex;justify-content:space-between;border-left:6px solid #E8A94A}
+.b .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:48px;border-top:2px solid #F7F3E8}
+.b .card{padding:22px 24px;border-right:2px solid #2A4A43}.b .card h3{font:600 22px SG;letter-spacing:-.02em}
+.b .card .n{font:700 48px SG;color:#E8A94A}.b .card small{font:13px Inter;opacity:.75}
+</style></head><body>
+<div class="lbl">DIRECTION A — SHARED TABLE · editorial, warm, food-first · Fraunces (soft) + Inter</div>
+<section class="a"><nav><div class="logo">Sufra</div><div><span>Explore meals</span><span>How it works</span><span>Organizations</span><span>Our impact</span><span class="cta">Contribute meals</span></div></nav>
+<div class="hero"><div><h1>Every table is set <em>together.</em></h1><p class="lead">Masjids and community kitchens post the iftar meals they need. You bring part of it — ten boxes or a hundred — and we show you when it reaches the table.</p><div class="btns"><span class="b1">Contribute meals</span><span class="b2">For organizations</span></div></div>
+<div class="table"><div class="row"><i class="pl f"></i><i class="pl f"></i><i class="pl f"></i><i class="pl f"></i><i class="pl f"></i><i class="pl e"></i></div><div class="runner"></div><div class="row"><i class="pl f"></i><i class="pl f"></i><i class="pl e"></i><i class="pl e"></i><i class="pl e"></i><i class="pl e"></i></div>
+<div class="note"><div>Al-Noor Community Masjid · tomorrow, 4:30 PM<br><b style="color:#153B33">Iftar boxes for daily-wage workers</b></div><div style="text-align:right"><div class="big">70</div>of 150 still needed</div></div></div></div>
+<div class="cards"><div class="card"><div class="ph"></div><div class="ci"><small>Al-Noor Community Masjid · Verified</small><h3>Iftar boxes for workers</h3><div class="bar"><i></i></div><small>70 of 150 still needed · Tomorrow</small></div></div><div class="card"><div class="ph d"></div><div class="ci"><small>Rahma Food Trust · Verified</small><h3>Dates &amp; water for commuters</h3><div class="bar"><i style="width:33%"></i></div><small>200 of 300 still needed · Sat</small></div></div><div class="card"><div class="ph g"></div><div class="ci"><small>Madina Welfare Kitchen · Verified</small><h3>Fruit for the children’s iftar</h3><div class="bar"><i style="width:100%"></i></div><small>Fully pledged · Fri</small></div></div></div></section>
+<div class="lbl">DIRECTION B — COMMUNITY IN MOTION · bold, kinetic, data-forward · Space Grotesk + Inter</div>
+<section class="b"><nav><div class="logo">sufra<i>.</i></div><div><span>Needs</span><span>How it works</span><span>Orgs</span><span>Impact</span><span class="cta">Give meals →</span></div></nav>
+<div class="hero"><div><h1>410 meals.<br>4 tables.<br><span>Tonight.</span></h1><p class="lead">A live coordination network for iftar. Organizations post needs, donors split them, and every delivered meal is confirmed at the door.</p><div class="counter"><div><b>350</b><small>Pledged</small></div><div><b>290</b><small>Accepted</small></div><div><b>80</b><small>Delivered</small></div></div></div>
+<div><div class="grid"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i class="ac"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="feed"><div><span>Daastan Kitchen pledged 60 boxes</span><span>2 min</span></div><div><span>Al-Noor accepted 20 meals</span><span>8 min</span></div><div><span>Rahma confirmed 100 packs received</span><span>1 hr</span></div></div></div></div>
+<div class="cards"><div class="card"><small>G-9 · TOMORROW 4:30</small><div class="n">70</div><h3>Iftar boxes for workers</h3><small>Al-Noor · of 150</small></div><div class="card"><small>SADDAR · SAT 4:00</small><div class="n">200</div><h3>Dates &amp; water, commuters</h3><small>Rahma · of 300</small></div><div class="card" style="border:0"><small>I-8 · TOMORROW 3:30</small><div class="n">80</div><h3>Hot daal chawal</h3><small>Madina · of 120</small></div></div></section>
+</body></html>

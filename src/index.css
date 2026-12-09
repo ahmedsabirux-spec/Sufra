@@ -1,56 +1,135 @@
-@import "tailwindcss";
+/* Sufra design tokens — Direction A "Shared Table".
+   VOICE  warm, editorial on the website; calm, legible and dense in the app.
+   IDEA   every request is a table being set; donors fill plates.
+   COLOUR cream canvas, evergreen structure, amber = giving, clay = food warmth. Status always pairs colour + icon + word.
+   TYPE   Fraunces (soft, optical) for display + metrics; Inter for UI; Noto Nastaliq Urdu for اردو. Self-hosted. */
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/noto-nastaliq-urdu/400.css';
+@import '@fontsource/noto-nastaliq-urdu/600.css';
+@import 'tailwindcss';
+
+@custom-variant rtl (&:where([dir=rtl], [dir=rtl] *));
 
 @theme {
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
 
-  --color-evergreen: #153B33;
-  --color-green: #1F5D4E;
-  --color-green-600: #2A7563;
-  --color-green-tint: #E4EFEA;
-  --color-cream: #F7F3E8;
-  --color-cream-200: #EFE8D6;
-  --color-paper: #FFFDF8;
-  --color-surface: #F6F7F4;
-  --color-amber: #E8A94A;
-  --color-amber-tint: #FBF1DE;
-  --color-amber-ink: #8A5A12;
-  --color-ink: #252B28;
-  --color-muted: #5A635E;
-  --color-line: #E2DCCB;
-  --color-danger: #9B2C2C;
-  --color-danger-tint: #FCEBEA;
-  --color-info: #2B4C7E;
-  --color-info-tint: #E8EEF8;
+  /* Brand */
+  --color-evergreen: #153b33;
+  --color-green: #1f5d4e;
+  --color-green-600: #2a7563;
+  --color-green-soft: #e3eee8;
+  --color-amber: #e8a94a;
+  --color-amber-strong: #d9952f;
+  --color-amber-soft: #fbefd9;
+  --color-amber-ink: #8a5a12;
+  --color-clay: #9a4a22;
+  --color-clay-soft: #f4e2d6;
+  --color-runner: #7a2e1f;
+
+  /* Surfaces */
+  --color-canvas: #f7f3e8;
+  --color-surface: #fffdf8;
+  --color-raised: #ffffff;
+  --color-sunken: #efe8d6;
+  --color-line: #e2dacb;
+  --color-line-strong: #cfc4ad;
+
+  /* Text */
+  --color-ink: #252b28;
+  --color-ink-2: #4d5651;
+  --color-ink-3: #5e6762;
+  --color-on-dark: #f7f3e8;
+  --color-on-dark-2: #c9d8cf;
+
+  /* Semantic */
+  --color-success: #1e6b45;
+  --color-success-soft: #e2f1e7;
+  --color-warning: #8f4f00;
+  --color-warning-soft: #fdf0d8;
+  --color-danger: #a23b2a;
+  --color-danger-soft: #fbe9e5;
+  --color-info: #2b4c7e;
+  --color-info-soft: #e8eef8;
+
+  /* Radius & shadow */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --shadow-1: 0 1px 0 rgb(21 59 51 / 0.05), 0 1px 3px rgb(21 59 51 / 0.06);
+  --shadow-2: 0 2px 4px rgb(21 59 51 / 0.05), 0 12px 32px -12px rgb(21 59 51 / 0.22);
+  --shadow-3: 0 -8px 40px -8px rgb(21 59 51 / 0.3);
+
+  --animate-rise: rise 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  --animate-fade: fade 200ms ease-out both;
+  --animate-sheet: sheet 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   body {
-    @apply bg-cream text-ink font-sans antialiased;
+    @apply bg-canvas text-ink font-sans antialiased;
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.55;
+    font-feature-settings: 'cv11', 'ss01';
+    overflow-x: clip;
   }
-  h1, h2, h3 { @apply font-display text-evergreen; letter-spacing: -0.01em; line-height: 1.15; }
-  :focus-visible { outline: 3px solid var(--color-amber); outline-offset: 2px; border-radius: 6px; }
+  /* Urdu: Latin glyphs stay in Inter/Fraunces; Arabic-script glyphs fall through to Nastaliq. */
+  [lang='ur'] body { font-family: 'Inter Variable', var(--font-urdu), sans-serif; line-height: 1.9; }
+  [lang='ur'] .t-display, [lang='ur'] .t-hero, [lang='ur'] .t-h1, [lang='ur'] .t-h2, [lang='ur'] .t-h3, [lang='ur'] .font-display { font-family: 'Fraunces Variable', var(--font-urdu), serif; line-height: 1.6; letter-spacing: 0; }
+  /* Partially translated screens: each paragraph takes its direction from its own first letter, so English
+     sentences and numbers keep their order inside the right-to-left layout. */
+  [dir='rtl'] :where(p, h1, h2, h3, h4, li, dt, dd, label, figcaption, summary) { unicode-bidi: plaintext; }
+  :focus-visible { outline: 3px solid var(--color-amber-strong); outline-offset: 2px; border-radius: 6px; }
+  .on-dark :focus-visible { outline-color: var(--color-amber); }
   #main:focus { outline: none; }
+  /* Grid items may shrink below their content width — prevents long badges/titles from widening phones. */
+  .grid > * { min-width: 0; }
   ::selection { background: var(--color-amber); color: var(--color-ink); }
+  button, [role='button'], a, summary, label[for], input[type='checkbox'], input[type='radio'], select { cursor: pointer; }
+  input, select, textarea { font: inherit; }
 }
 
-/* Sufra cloth border — a quiet woven stripe used as the brand motif. */
-.sufra-stripe {
-  background-image: repeating-linear-gradient(90deg,
-    var(--color-amber) 0 10px, transparent 10px 14px,
-    var(--color-green) 14px 18px, transparent 18px 22px);
-  height: 6px;
-}
-.hatch {
-  background-image: repeating-linear-gradient(-45deg, var(--color-amber) 0 4px, #F3CF8F 4px 8px);
+@layer components {
+  /* Type scale — website uses display tiers; app uses h1–meta. */
+  .t-display { font-family: var(--font-display); font-weight: 500; font-variation-settings: 'SOFT' 100, 'opsz' 144; font-size: clamp(2.75rem, 1.6rem + 5.2vw, 6rem); line-height: 0.96; letter-spacing: -0.035em; text-wrap: balance; }
+  .t-hero { font-family: var(--font-display); font-weight: 500; font-variation-settings: 'SOFT' 100, 'opsz' 120; font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+  .t-h1 { font-family: var(--font-display); font-weight: 600; font-variation-settings: 'SOFT' 60, 'opsz' 72; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  .t-h2 { font-family: var(--font-display); font-weight: 600; font-variation-settings: 'SOFT' 50, 'opsz' 48; font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+  .t-h3 { font-family: var(--font-display); font-weight: 600; font-variation-settings: 'SOFT' 40, 'opsz' 30; font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.01em; }
+  .t-title { font-weight: 600; font-size: 1.0625rem; line-height: 1.35; letter-spacing: -0.005em; }
+  .t-body { font-size: 1rem; line-height: 1.6; }
+  .t-lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.6; }
+  .t-small { font-size: 0.875rem; line-height: 1.5; }
+  .t-label { font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+  .t-meta { font-size: 0.8125rem; line-height: 1.45; color: var(--color-ink-3); }
+  .t-caption { font-size: 0.75rem; line-height: 1.4; color: var(--color-ink-3); }
+  .t-eyebrow { font-size: 0.8125rem; font-weight: 600; color: var(--color-clay); letter-spacing: 0.01em; }
+  .t-metric { font-family: var(--font-display); font-weight: 600; font-variation-settings: 'SOFT' 30, 'opsz' 96; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; line-height: 1; }
+
+  .surface { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+  .skeleton { background: linear-gradient(90deg, var(--color-sunken) 0, #f6f0e2 40%, var(--color-sunken) 80%); background-size: 800px 100%; animation: shimmer 1.4s linear infinite; border-radius: var(--radius-sm); }
+  .runner { background-image: repeating-linear-gradient(90deg, var(--color-runner) 0 16px, #8e3a27 16px 20px, var(--color-amber) 20px 23px, #8e3a27 23px 27px); }
+  .stripe { background-image: repeating-linear-gradient(90deg, var(--color-amber) 0 10px, transparent 10px 14px, var(--color-green) 14px 18px, transparent 18px 22px); }
+  .hatch { background-image: repeating-linear-gradient(-45deg, var(--color-amber) 0 4px, #f3cf8f 4px 8px); }
+  .scroll-x { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.animate-rise { animation: rise 240ms ease-out both; }

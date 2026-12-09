@@ -1,16 +1,18 @@
-# Sufra: 4-minute demo storyboard and voiceover
+# Sufra: 4-minute demo storyboard (v2)
 
-The app needs no audio; the narration is only for the video. Record at 1440×900 or on a phone-sized window. Reset the demo data before recording.
+Record at 1440×900, with a 390×844 phone window (or a real phone running the installed PWA) for the mobile shots.
+- Reset demo data first (Profile → Demo tools).
+- Show once on screen: *"Demo data — all organizations and numbers are fictional."*
 
 | Time | Screen | Voiceover (suggested) |
 |---|---|---|
-| 0:00–0:25 | Landing page, slow scroll over the hero cloth | "Every Ramadan, people want to give iftar meals, but finding a real need takes effort. Masjids juggle offers across WhatsApp groups. Donors rarely find out if their food arrived." |
-| 0:25–0:40 | Hero: filled and empty plates | "Sufra connects people who can give food with verified organizations running iftar. Filled plates are meals committed. Empty plates are still needed." |
-| 0:40–1:15 | Demo picker → Al-Noor → New meal request: 200 meals for Friday → Publish | "A masjid coordinator posts one clear need: 200 packed iftar boxes, Friday, 4:30 to 6. Only the general area is public. Handover instructions stay private." |
-| 1:15–2:05 | Switch to Ayesha → Explore → request card → Contribute → 50 → food-handling checklist → Review → Confirm | "Ayesha can't cover 200, but she can give 50. She describes the food and when it's cooked, and confirms food-handling practices based on WHO guidance. Her 50 meals are held so nobody over-gives." |
-| 2:05–2:40 | Switch to Al-Noor → Needs your review → Accept → request page shows 50 accepted, 150 still needed | "The masjid accepts. The bar shows 50 accepted and 150 still needed. Ayesha now sees the drop-off details and a handover code." |
-| 2:40–3:10 | Ayesha's code → Al-Noor enters the code → Mark as received → Impact | "At iftar time the coordinator enters Ayesha's code. Only now do the meals count as delivered. Pledged, accepted and delivered always stay separate." |
-| 3:10–3:40 | Daastan Kitchen pledges 150 → request shows Fully pledged | "A restaurant covers the other 150. Small contributions fill one table." |
-| 3:40–4:00 | Back to the landing hero | "Sufra. Goodness is better when shared." |
-
-**On screen, once:** "Demo data: all organizations and numbers shown are fictional."
+| 0:00–0:20 | Website hero; scroll to "How Sufra works" | "Every Ramadan, people want to give iftar meals, but masjids juggle offers across WhatsApp groups and donors never learn whether their food arrived." |
+| 0:20–0:35 | Hero plate card → Explore | "Sufra turns each iftar into a table to fill. Verified organizations post exactly what they need, and each plate is ten meals." |
+| 0:35–1:05 | **Phone:** Al-Noor app → New request wizard (need → requirements → when → where → review) → Publish | "The coordinator posts 200 iftar boxes for Friday in five short steps. The public sees only a general area; handover instructions stay private." |
+| 1:05–1:45 | **Phone:** Ayesha → Explore → request → Contribute: 50 → allergens → handover and storage (show the 2-hour warning) → commitments → Send | "Ayesha can give 50. She lists allergens and when the food is cooked, and Sufra warns her if it would sit too long. Her 50 are held so nobody over-gives." |
+| 1:45–2:10 | Desktop: Al-Noor overview action queue → Accept | "The coordinator's workspace puts decisions first. Accepting sends Ayesha a handover code and the private drop-off details." |
+| 2:10–2:35 | Daastan pledges 75 → accepted → plates fill to 125/200 | "A restaurant adds 75. Two donors, one table, and the plates fill as each pledge is accepted." |
+| 2:35–3:05 | Confirm with codes; show the partial-receipt toggle and "Food didn't arrive" | "At iftar the coordinator enters each code. Only then do the meals count. If boxes arrive damaged, only what arrived is counted." |
+| 3:05–3:30 | Impact page: pledged, accepted, delivered; "Real-world verified: 0" | "Pledged, accepted and delivered are kept apart, and we're honest that this is demo data." |
+| 3:30–3:50 | Profile → Offline toggle → try an action → Retry; volunteer task; admin dispute | "It's built for real evenings: weak connections, no-shows, volunteers and disputes." |
+| 3:50–4:00 | Hero | "Sufra. Goodness is better when shared." |

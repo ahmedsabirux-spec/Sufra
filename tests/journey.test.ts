@@ -1,148 +1,272 @@
-// Runs the brief's "Test the main journey" (section 15) against the pure domain logic.
-// Usage: npm test
+// Domain + simulated-backend checks for Sufra v2. Run: npm test
 import assert from 'node:assert/strict'
 import { seedState, addDays, todayIso } from '../src/lib/seed.ts'
 import {
-  createRequest,
-  createContribution,
-  transition,
-  progressOf,
-  impactOf,
-  validateContribution,
-  closeRequest,
+  act,
+  cancelRequest,
   canSeeCoordination,
+  createContribution,
+  createRequest,
+  createTask,
+  DomainError,
+  impactOf,
+  MAX_CODE_ATTEMPTS,
+  progressOf,
+  raiseIssue,
+  safetyWarnings,
+  setVerification,
+  taskAct,
+  updateRequest,
+  validateContribution,
+  draftFromRequest,
   type ContributionDraft,
 } from '../src/lib/domain.ts'
+import { mutate, newKey, resetServer, setNetwork, NetworkError, serverState } from '../src/lib/api.ts'
+import type { AppState } from '../src/lib/types.ts'
 
 const today = todayIso()
-let s = seedState()
-const before = impactOf(s)
 let passed = 0
-const ok = (name: string, fn: () => void) => {
-  fn()
+const ok = async (name: string, fn: () => void | Promise<void>) => {
+  await fn()
   passed++
   console.log('  ✓ ' + name)
 }
+const throwsCode = (fn: () => unknown, code?: string | RegExp) =>
+  assert.throws(fn, (e: unknown) => e instanceof DomainError && (!code || (typeof code === 'string' ? e.code === code : code.test(e.message))))
 
-// 1–3: organization creates a 200-meal request
-const created = createRequest(s, 'org_alnoor', {
-  title: 'Community Iftar — 200 meals needed for Friday',
-  mealType: 'Packed iftar box',
-  mealsNeeded: '200',
-  date: addDays(2),
-  windowStart: '16:30',
-  windowEnd: '18:00',
-  handover: 'Either',
-  area: 'G-9, Islamabad',
-  requirements: ['Halal'],
-  notes: '',
-  coordination: 'Side gate, ask for Hamza.',
-})
-s = created.state
-const req = () => s.requests.find((r) => r.id === created.id)!
+let s: AppState = seedState()
+const base = impactOf(s)
 
-const draft = (q: string): ContributionDraft => ({
+const draft = (q: string, over: Partial<ContributionDraft> = {}): ContributionDraft => ({
   quantity: q,
-  foodDescription: 'Chicken biryani boxes',
-  preparation: 'Cooked at home at 3pm, kept hot.',
+  foodDescription: 'Chicken biryani boxes with 3 dates',
+  allergens: ['None of these'],
+  storage: 'Kept hot (above 60°C)',
+  preparation: 'Cooked at 3pm, kept in insulated carriers',
+  meetsRequirements: 'yes',
+  requirementNote: '',
   handover: 'Donor drops off',
   cookedAt: '15:00',
   arrivalTime: '17:00',
-  donorPhoneNote: '',
+  donorNote: '',
   safetyAcknowledged: true,
+  ...over,
 })
 
-ok('new request shows 200 remaining', () => assert.equal(progressOf(s, req()).remaining, 200))
+console.log('Main scenario (brief, phase 11)')
+const created = createRequest(
+  s,
+  'org_alnoor',
+  {
+    title: 'Community Iftar — 200 meals for Friday',
+    mealType: 'Packed iftar box',
+    mealsNeeded: '200',
+    dietary: ['Halal'],
+    packaging: ['Individually packed'],
+    notes: '',
+    date: addDays(2),
+    windowStart: '16:30',
+    windowEnd: '18:00',
+    handover: 'Either',
+    area: 'G-9, Islamabad',
+    coordination: 'Side gate on the service road, ask for Br. Hamza.',
+  },
+  today,
+)
+s = created.state
+const R = created.id
+const req = () => s.requests.find((r) => r.id === R)!
+const P = () => progressOf(s, req(), today)
 
-// 4–6: donor contributes 50
-const c1 = createContribution(s, req(), 'don_ayesha', draft('50'), today)
+await ok('1. org creates a 200-meal requirement (open, 200 remaining)', () => {
+  assert.equal(P().status, 'open')
+  assert.equal(P().remaining, 200)
+})
+const c1 = createContribution(s, R, 'don_ayesha', draft('50'), today)
 s = c1.state
-ok('pledge of 50 reserves capacity (150 remaining, 50 awaiting review)', () => {
-  const p = progressOf(s, req())
-  assert.equal(p.remaining, 150)
-  assert.equal(p.awaitingReview, 50)
-  assert.equal(p.accepted, 0)
+await ok('2. donor contributes 50 → 150 remaining, 50 awaiting review', () => assert.deepEqual([P().remaining, P().awaitingReview], [150, 50]))
+s = act(s, c1.id, 'accept', 'organization')
+await ok('3. org accepts → 50 accepted, handover code issued', () => {
+  assert.equal(P().accepted, 50)
+  assert.match(s.contributions.find((c) => c.id === c1.id)!.handoverCode!, /^\d{4}$/)
 })
-ok('donor cannot see private coordination before acceptance', () =>
-  assert.equal(canSeeCoordination(s, req(), 'donor', 'don_ayesha'), false))
-
-// 7–9: organization accepts
-s = transition(s, c1.id, 'accept', 'organization')
-ok('accepted quantity and progress are correct', () => {
-  const p = progressOf(s, req())
-  assert.equal(p.accepted, 50)
-  assert.equal(p.awaitingReview, 0)
-  assert.equal(p.remaining, 150)
-})
-ok('accepted donor now sees coordination details', () =>
-  assert.equal(canSeeCoordination(s, req(), 'donor', 'don_ayesha'), true))
-ok('donors cannot accept their own contribution', () =>
-  assert.throws(() => transition(s, c1.id, 'complete', 'donor', { code: '0000' })))
-
-// 10–11: mark received with handover code
-const code = s.contributions.find((c) => c.id === c1.id)!.handoverCode!
-ok('wrong handover code is rejected', () =>
-  assert.throws(() => transition(s, c1.id, 'complete', 'organization', { code: '0000' === code ? '1111' : '0000' })))
-s = transition(s, c1.id, 'complete', 'organization', { code })
-ok('verified impact increases by exactly 50 delivered meals', () => {
-  const after = impactOf(s)
-  assert.equal(after.mealsDelivered - before.mealsDelivered, 50)
-  assert.equal(after.completedContributions - before.completedContributions, 1)
-})
-ok('completed contribution cannot be completed again (no double counting)', () =>
-  assert.throws(() => transition(s, c1.id, 'complete', 'organization', { code })))
-
-// Partial fulfilment with a second donor
-const c2 = createContribution(s, req(), 'don_daastan', draft('120'), today)
+const c2 = createContribution(s, R, 'don_daastan', draft('75'), today)
 s = c2.state
-s = transition(s, c2.id, 'accept', 'organization')
-ok('second donor: 50 delivered + 120 accepted, 30 remaining', () => {
-  const p = progressOf(s, req())
-  assert.deepEqual([p.delivered, p.accepted, p.remaining], [50, 120, 30])
+await ok('4. second donor contributes 75 → 75 remaining', () => assert.equal(P().remaining, 75))
+s = act(s, c2.id, 'accept', 'organization')
+await ok('5. org accepts second → 125 accepted', () => assert.equal(P().accepted, 125))
+const code = (id: string) => s.contributions.find((c) => c.id === id)!.handoverCode!
+s = act(s, c1.id, 'complete', 'organization', { code: code(c1.id) })
+s = act(s, c2.id, 'complete', 'organization', { code: code(c2.id) })
+await ok('6–7. both handovers confirmed with codes → 125 delivered, 75 still needed', () => {
+  assert.deepEqual([P().delivered, P().accepted, P().remaining], [125, 0, 75])
+})
+await ok('8. impact: +125 pledged, +125 accepted, +125 delivered, +2 completions', () => {
+  const i = impactOf(s)
+  assert.equal(i.mealsDelivered - base.mealsDelivered, 125)
+  assert.equal(i.mealsAccepted - base.mealsAccepted, 125)
+  assert.equal(i.mealsPledged - base.mealsPledged, 125)
+  assert.equal(i.completedContributions - base.completedContributions, 2)
 })
 
-// Edge cases
-ok('empty contribution is invalid', () => assert.ok(validateContribution(s, req(), draft(''), today).quantity))
-ok('zero / decimal contribution is invalid', () => {
-  assert.ok(validateContribution(s, req(), draft('0'), today).quantity)
-  assert.ok(validateContribution(s, req(), draft('2.5'), today).quantity)
+console.log('Invalid actions & cancellations')
+await ok('duplicate delivery confirmation is rejected (no double counting)', () => throwsCode(() => act(s, c1.id, 'complete', 'organization', { code: code(c1.id) }), 'stale'))
+await ok('donor cannot confirm their own delivery', () => {
+  const x = createContribution(s, R, 'don_hamid', draft('5'), today)
+  throwsCode(() => act(x.state, x.id, 'accept', 'donor'))
 })
-ok('contribution exceeding remaining is rejected', () => {
-  assert.match(validateContribution(s, req(), draft('31'), today).quantity!, /Only 30/)
-  assert.throws(() => createContribution(s, req(), 'don_hamid', draft('31'), today))
+await ok('empty, zero, decimal and over-remaining quantities are rejected', () => {
+  for (const q of ['', '0', '2.5', '-3']) assert.ok(validateContribution(s, req(), draft(q), today).quantity, q)
+  assert.match(validateContribution(s, req(), draft('76'), today).quantity!, /Only 75/)
 })
-ok('missing food-safety acknowledgement is rejected', () =>
-  assert.ok(validateContribution(s, req(), { ...draft('5'), safetyAcknowledged: false }, today).safetyAcknowledged))
-ok('handover outside the window is rejected', () =>
-  assert.ok(validateContribution(s, req(), { ...draft('5'), arrivalTime: '19:00' }, today).arrivalTime))
-
-const c3 = createContribution(s, req(), 'don_hamid', draft('30'), today)
+await ok('two donors racing for the last 75: second submit fails with a conflict', () => {
+  const stale = s // both donors loaded the page on this state
+  const first = createContribution(stale, R, 'don_hamid', draft('75'), today)
+  throwsCode(() => createContribution(first.state, R, 'don_noor', draft('75'), today), 'conflict')
+})
+const c3 = createContribution(s, R, 'don_hamid', draft('30'), today)
 s = c3.state
-ok('request becomes fully pledged at 0 remaining', () => assert.equal(progressOf(s, req()).status, 'fully-pledged'))
-s = transition(s, c3.id, 'cancel', 'donor')
-ok('cancelled contribution releases its 30 meals', () => assert.equal(progressOf(s, req()).remaining, 30))
-const c4 = createContribution(s, req(), 'don_hamid', draft('30'), today)
-s = c4.state
-s = transition(s, c4.id, 'decline', 'organization')
-ok('declined contribution releases capacity and is not counted as pledged', () => {
-  assert.equal(progressOf(s, req()).remaining, 30)
-  assert.equal(impactOf(s, (c) => c.requestId === created.id).mealsPledged, 170)
+s = act(s, c3.id, 'accept', 'organization')
+await ok('cancelling after acceptance requires a reason, then returns 30 meals', () => {
+  throwsCode(() => act(s, c3.id, 'cancel', 'donor'))
+  s = act(s, c3.id, 'cancel', 'donor', { note: 'Our cook is ill' })
+  assert.equal(P().remaining, 75)
 })
-ok('declined contribution cannot be accepted later', () =>
-  assert.throws(() => transition(s, c4.id, 'accept', 'organization')))
+const c4 = createContribution(s, R, 'don_noor', draft('40'), today)
+s = c4.state
+await ok('decline requires an explanation and returns meals', () => {
+  throwsCode(() => act(s, c4.id, 'decline', 'organization'))
+  s = act(s, c4.id, 'decline', 'organization', { note: 'We need packed boxes' })
+  assert.equal(P().remaining, 75)
+})
+await ok('declined contribution cannot be accepted later', () => throwsCode(() => act(s, c4.id, 'accept', 'organization'), 'stale'))
+await ok('clarification → donor reply → back to awaiting review', () => {
+  const x = createContribution(s, R, 'don_noor', draft('10'), today)
+  let t = act(x.state, x.id, 'clarify', 'organization', { note: 'Nut-free?' })
+  t = act(t, x.id, 'reply', 'donor', { note: 'Yes, no nuts' })
+  assert.equal(t.contributions.find((c) => c.id === x.id)!.status, 'pending')
+})
 
-// Clarification round-trip
-const c5 = createContribution(s, req(), 'don_hamid', draft('30'), today)
+console.log('Delivery scenarios')
+const c5 = createContribution(s, R, 'don_noor', draft('50'), today)
 s = c5.state
-ok('clarification requires a question', () => assert.throws(() => transition(s, c5.id, 'clarify', 'organization')))
-s = transition(s, c5.id, 'clarify', 'organization', { note: 'Is it nut-free?' })
-s = transition(s, c5.id, 'reply', 'donor', { note: 'Yes, no nuts.' })
-s = transition(s, c5.id, 'accept', 'organization')
-ok('fully accepted request shows "fulfilled"', () => assert.equal(progressOf(s, req()).status, 'fulfilled'))
-ok('fulfilled request rejects new pledges', () =>
-  assert.match(validateContribution(s, req(), draft('1'), today).quantity!, /fully pledged/))
+s = act(s, c5.id, 'accept', 'organization')
+await ok(`wrong codes are counted and lock after ${MAX_CODE_ATTEMPTS} attempts`, () => {
+  let t = s
+  for (let i = 0; i < MAX_CODE_ATTEMPTS; i++) {
+    try {
+      act(t, c5.id, 'complete', 'organization', { code: code(c5.id) === '0000' ? '1111' : '0000' })
+    } catch (e) {
+      t = (e as { state: AppState }).state
+    }
+  }
+  assert.equal(t.contributions.find((c) => c.id === c5.id)!.codeAttempts, MAX_CODE_ATTEMPTS)
+  throwsCode(() => act(t, c5.id, 'complete', 'organization', { code: code(c5.id) }), 'locked')
+})
+await ok('partial delivery: received 40 of 50 needs a note; 10 return to the request', () => {
+  throwsCode(() => act(s, c5.id, 'complete', 'organization', { code: code(c5.id), receivedQuantity: 40 }))
+  s = act(s, c5.id, 'complete', 'organization', { code: code(c5.id), receivedQuantity: 40, note: '10 boxes damaged' })
+  assert.deepEqual([P().delivered, P().remaining], [165, 35])
+})
+const c6 = createContribution(s, R, 'don_hamid', draft('20'), today)
+s = c6.state
+s = act(s, c6.id, 'accept', 'organization')
+await ok('food not received: not counted as delivered, capacity released, donor can dispute', () => {
+  s = act(s, c6.id, 'not-received', 'organization', { note: 'Donor did not arrive' })
+  assert.equal(P().delivered, 165)
+  assert.equal(P().remaining, 35)
+  s = raiseIssue(s, c6.id, 'donor', 'Delivered but not confirmed', 'I handed them to the guard at 5:10 PM')
+  assert.ok(s.issues.some((i) => i.contributionId === c6.id && !i.resolved))
+})
+await ok('donor running late: reschedule outside the window needs a note', () => {
+  const x = createContribution(s, R, 'don_ayesha', draft('5'), today)
+  let t = act(x.state, x.id, 'accept', 'organization')
+  throwsCode(() => act(t, x.id, 'reschedule', 'donor', { arrivalTime: '18:30' }))
+  t = act(t, x.id, 'reschedule', 'donor', { arrivalTime: '18:30', note: 'Stuck in traffic' })
+  assert.equal(t.contributions.find((c) => c.id === x.id)!.arrivalTime, '18:30')
+})
 
-s = closeRequest(s, created.id, 'org_alnoor')
-ok('closed request accepts no pledges', () => assert.equal(progressOf(s, req()).remaining, 0))
+console.log('Request changes')
+await ok('quantity can’t drop below accepted + delivered; increase reopens pledging', () => {
+  const firm = P().delivered + P().accepted
+  throwsCode(() => updateRequest(s, R, 'org_alnoor', { ...draftFromRequest(req()), mealsNeeded: String(firm - 1) }, today))
+  s = updateRequest(s, R, 'org_alnoor', { ...draftFromRequest(req()), mealsNeeded: '250' }, today)
+  assert.equal(P().remaining, 85)
+})
+await ok('editing after pledges flags live contributions for the donor', () => {
+  const x = createContribution(s, R, 'don_ayesha', draft('5'), today)
+  const t = updateRequest(x.state, R, 'org_alnoor', { ...draftFromRequest(req()), windowEnd: '18:30' }, today)
+  assert.equal(t.contributions.find((c) => c.id === x.id)!.requestChangedSincePledge, true)
+})
+await ok('cancelling a request withdraws live pledges but keeps delivered meals', () => {
+  const x = createContribution(s, R, 'don_ayesha', draft('5'), today)
+  const t = cancelRequest(x.state, R, 'org_alnoor', 'Venue flooded')
+  assert.equal(t.contributions.find((c) => c.id === x.id)!.status, 'cancelled')
+  assert.equal(progressOf(t, t.requests.find((r) => r.id === R)!, today).delivered, 165)
+  assert.equal(progressOf(t, t.requests.find((r) => r.id === R)!, today).status, 'cancelled')
+})
+await ok('expired request (date passed) accepts no pledges', () => {
+  const r = s.requests.find((x) => x.id === 'req_nightshift')!
+  assert.equal(progressOf(s, r, today).status, 'expired')
+  assert.equal(progressOf(s, r, today).overdueHandovers, 1)
+})
+
+console.log('Verification, privacy, volunteers, safety')
+await ok('pending org requests are held (not public); declined org cannot publish', () => {
+  const r = s.requests.find((x) => x.id === 'req_students')!
+  assert.equal(progressOf(s, r, today).status, 'held')
+  throwsCode(() => createRequest(s, 'org_barakah', { ...draftFromRequest(r), date: addDays(3) }, today), 'forbidden')
+})
+await ok('admin verifies org → its request opens', () => {
+  const t = setVerification(s, 'org_ummah', 'verified', 'Hostel letter checked')
+  assert.equal(progressOf(t, t.requests.find((x) => x.id === 'req_students')!, today).status, 'open')
+})
+await ok('coordination details: hidden from pending donors, shown after acceptance', () => {
+  const x = createContribution(s, R, 'don_ayesha', draft('5'), today)
+  assert.equal(canSeeCoordination(x.state, req(), 'donor', 'don_ayesha'), true) // Ayesha already has an accepted one here
+  assert.equal(canSeeCoordination(x.state, s.requests.find((q) => q.id === 'req_jumuah')!, 'donor', 'don_ayesha'), false)
+})
+await ok('volunteer task: only one volunteer can accept; no-show can be released', () => {
+  const con = s.contributions.find((c) => c.id === 'con_2')!
+  let t = act(s, con.id, 'accept', 'organization')
+  t = createTask(t, con.id, 'org_alnoor', 'Collect from Hamid & Sons warehouse gate 2')
+  const task = t.tasks.find((x) => x.contributionId === con.id)!
+  t = taskAct(t, task.id, 'accept', 'volunteer', 'vol_sana')
+  throwsCode(() => taskAct(t, task.id, 'accept', 'volunteer', 'vol_usman'), 'conflict')
+  t = taskAct(t, task.id, 'release', 'organization', 'org_alnoor', 'No response by 4 PM')
+  assert.equal(t.tasks.find((x) => x.id === task.id)!.status, 'open')
+})
+await ok('food safety: cooked food >2h at room temperature blocks submission', () => {
+  const d = draft('5', { cookedAt: '12:00', arrivalTime: '17:00', storage: 'Room temperature' })
+  assert.equal(safetyWarnings(d, 'Packed iftar box')[0].level, 'stop')
+  assert.ok(validateContribution(s, req(), d, today).storage)
+  assert.equal(safetyWarnings(d, 'Dates & water').length, 0)
+})
+await ok('missing allergen info and vague descriptions are rejected', () => {
+  const e = validateContribution(s, req(), draft('5', { allergens: [], foodDescription: 'food' }), today)
+  assert.ok(e.allergens && e.foodDescription)
+})
+
+console.log('Simulated backend')
+resetServer()
+await ok('repeated submit with the same idempotency key writes once', async () => {
+  const key = newKey()
+  const fn = (st: AppState) => {
+    const r = createContribution(st, 'req_jumuah', 'don_ayesha', draft('10'), today)
+    return { state: r.state, result: r.id }
+  }
+  const a = await mutate(key, fn)
+  const b = await mutate(key, fn)
+  assert.equal(a.result, b.result)
+  assert.equal(serverState().contributions.filter((c) => c.requestId === 'req_jumuah' && c.donorId === 'don_ayesha').length, 1)
+})
+await ok('offline and server failures reject and save nothing', async () => {
+  const before = serverState().contributions.length
+  setNetwork({ offline: true })
+  await assert.rejects(mutate(newKey(), (st) => ({ state: createContribution(st, 'req_jumuah', 'don_noor', draft('5'), today).state, result: 1 })), NetworkError)
+  setNetwork({ offline: false, failNext: true })
+  await assert.rejects(mutate(newKey(), (st) => ({ state: createContribution(st, 'req_jumuah', 'don_noor', draft('5'), today).state, result: 1 })), NetworkError)
+  assert.equal(serverState().contributions.length, before)
+})
 
 console.log(`\n${passed} checks passed.`)

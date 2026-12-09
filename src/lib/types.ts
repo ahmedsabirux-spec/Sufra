@@ -1,6 +1,6 @@
-export type Role = 'organization' | 'donor'
+export type Role = 'donor' | 'organization' | 'volunteer' | 'admin'
 
-export type VerificationStatus = 'verified' | 'pending'
+export type VerificationStatus = 'verified' | 'pending' | 'declined'
 
 export interface Organization {
   id: string
@@ -8,20 +8,44 @@ export interface Organization {
   kind: 'Masjid' | 'Charity' | 'Community kitchen'
   area: string // general service area only — never a beneficiary address
   verification: VerificationStatus
-  verifiedNote: string // what was checked (sample wording in demo)
+  verifiedNote: string
   about: string
   servesSince: string
+  coordinator: string
+  tone: string // avatar colour
+  isDemo: boolean
 }
 
 export interface Donor {
   id: string
   name: string
-  kind: 'Individual' | 'Restaurant' | 'Business'
+  kind: 'Individual' | 'Restaurant' | 'Business' | 'Caterer'
   area: string
+  about: string
+}
+
+export interface Volunteer {
+  id: string
+  name: string
+  area: string
+  transport: 'Motorbike' | 'Car' | 'On foot'
+}
+
+export interface Admin {
+  id: string
+  name: string
+  title: string
 }
 
 export type MealType = 'Packed iftar box' | 'Hot meal (bulk)' | 'Dates & water' | 'Fruit & snacks'
 export type Handover = 'Donor drops off' | 'Organization collects' | 'Either'
+export type RequestState = 'active' | 'closed' | 'cancelled'
+
+export interface RequestEvent {
+  at: string
+  kind: 'created' | 'edited' | 'quantity' | 'closed' | 'cancelled' | 'reopened'
+  note?: string
+}
 
 export interface MealRequest {
   id: string
@@ -34,11 +58,15 @@ export interface MealRequest {
   windowEnd: string // HH:MM
   handover: Handover
   area: string
-  requirements: string[] // e.g. Halal, Individually packed
-  notes: string // public — what the meal should include
-  coordination: string // private — only visible to org and donors with an accepted contribution
+  dietary: string[] // Halal, Vegetarian, Nut-free…
+  packaging: string[] // Individually packed, Sealed water…
+  notes: string // public
+  coordination: string // private — org + accepted donors + assigned volunteers only
+  state: RequestState
+  stateNote?: string
   createdAt: string
-  closed: boolean
+  updatedAt: string
+  events: RequestEvent[]
   isDemo: boolean
 }
 
@@ -49,12 +77,29 @@ export type ContributionStatus =
   | 'declined'
   | 'cancelled'
   | 'completed'
+  | 'not_received'
+
+export type Storage = 'Kept hot (above 60°C)' | 'Chilled (below 5°C)' | 'Sealed, shelf-stable' | 'Room temperature'
+
+export type EventKind = 'status' | 'message' | 'reschedule' | 'issue' | 'volunteer' | 'code-failed' | 'request-changed'
 
 export interface ContributionEvent {
-  status: ContributionStatus
+  kind: EventKind
+  status: ContributionStatus // status after the event
   at: string
   by: Role
   note?: string
+}
+
+export interface Issue {
+  id: string
+  contributionId: string
+  raisedBy: Role
+  kind: 'Food not received' | 'Delivered but not confirmed' | 'Food quality concern' | 'No-show' | 'Other'
+  note: string
+  at: string
+  resolved: boolean
+  resolution?: string
 }
 
 export interface Contribution {
@@ -62,17 +107,42 @@ export interface Contribution {
   requestId: string
   donorId: string
   quantity: number
+  receivedQuantity: number | null // set on completion; may be less than quantity (partial delivery)
   foodDescription: string
-  preparation: string // how/when prepared and stored — donor-provided, not verified by Sufra
+  allergens: string[] // e.g. ['Nuts'] or ['None declared']
+  storage: Storage
+  preparation: string
+  meetsRequirements: boolean
+  requirementNote: string
   handover: Handover
-  cookedAt: string // HH:MM same day — used for the WHO 2-hour guidance warning
+  cookedAt: string // HH:MM
   arrivalTime: string // HH:MM
-  donorPhoneNote: string
+  donorNote: string
   safetyAcknowledged: boolean
   status: ContributionStatus
-  handoverCode: string | null // generated on acceptance; organization enters it to confirm receipt
+  handoverCode: string | null
+  codeAttempts: number
   history: ContributionEvent[]
   createdAt: string
+  requestChangedSincePledge: boolean
+  isDemo: boolean
+}
+
+export type TaskStatus = 'open' | 'assigned' | 'picked_up' | 'dropped_off' | 'cancelled'
+
+export interface VolunteerTask {
+  id: string
+  contributionId: string
+  requestId: string
+  orgId: string
+  volunteerId: string | null
+  status: TaskStatus
+  pickupArea: string
+  dropArea: string
+  date: string
+  pickupTime: string
+  instructions: string // private until assigned
+  history: { at: string; status: TaskStatus; note?: string; by: Role }[]
   isDemo: boolean
 }
 
@@ -80,11 +150,15 @@ export interface AppState {
   version: number
   organizations: Organization[]
   donors: Donor[]
+  volunteers: Volunteer[]
+  admins: Admin[]
   requests: MealRequest[]
   contributions: Contribution[]
+  tasks: VolunteerTask[]
+  issues: Issue[]
 }
 
 export interface Session {
   role: Role
-  actorId: string // orgId or donorId
+  actorId: string
 }

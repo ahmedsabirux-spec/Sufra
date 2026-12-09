@@ -1,98 +1,93 @@
 # Sufra: goodness is better when shared
 
-Sufra coordinates **iftar meal contributions** between donors and verified community organizations (masjids, charities and community kitchens).
-Organizations post a specific need, several donors each pledge part of it, and the organization confirms what actually arrived.
+Sufra coordinates **iftar meal contributions** between food donors and verified masjids, charities and community kitchens:
+- organizations post a specific need;
+- several donors each pledge part of it;
+- the organization confirms what actually arrived using the donor's handover code.
+
+Only confirmed meals count as impact.
 
 **BuildGood Ramadan Global Buildathon · Social Good track** · built 7–13 December 2026.
 
----
+| | |
+|---|---|
+| Website | `#/`: landing, explore, request pages, how it works (food safety), organizations, impact, for organizations, privacy and terms, design system |
+| App (installable PWA) | `#/app`: separate experiences for **donors**, **organizations**, **volunteers** and the **Sufra team** |
+| Docs | [`docs/AUDIT.md`](docs/AUDIT.md) (v1 audit, v1→v2 comparison, issue list) · [`docs/PRODUCT_AND_DESIGN.md`](docs/PRODUCT_AND_DESIGN.md) (personas, IA, states, directions, design system) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
 
 ## Try it (judges)
 
-No passwords, email checks or approval waits. Open the app → **Try the demo** (top right) → pick a role.
+Open the site, then use **Sign in** or **Contribute meals** and pick a role and a demo account.
+- No passwords, OTPs or approval waits.
+- Switch account any time under **Profile → Switch demo account**.
+- Tip: open two tabs, one as **Al-Noor Community Masjid** and one as **Ayesha Khan**. Changes sync between them.
 
-| Role | Demo account | Use it to |
+| Role | Account | Shows |
 |---|---|---|
-| Organization | **Al-Noor Community Masjid** (verified) | Post a request, accept or decline pledges, confirm delivery |
-| Organization | Madina Welfare Kitchen, Rahma Food Trust | Same; has a pending clarification and an accepted pledge |
-| Organization | Ummah Youth Collective | Shows the **verification pending** state |
-| Donor | **Ayesha Khan** (individual) | Find needs, pledge meals, see the handover code |
-| Donor | Daastan Kitchen (restaurant), Hamid & Sons (business) | A second donor for partial fulfilment |
+| Donor | Ayesha Khan · Daastan Kitchen · Noor Caterers · Hamid & Sons | Home, explore, 5-step contribution, tracking, handover code, cancel, reschedule, dispute |
+| Organization | **Al-Noor Community Masjid** (verified) · Madina · Rahma | Action queue, 5-step request wizard, review/accept/decline/ask, code confirmation, partial receipt, not received, volunteers, edit/close/cancel |
+| Organization | Ummah Youth Collective | **Verification pending**: requests are held from donors |
+| Organization | Barakah Street Helpers | **Verification declined**: publishing is blocked |
+| Volunteer | Usman Tariq · Sana Malik | Available tasks, accept, picked up, dropped off |
+| Sufra team | Fatima Shah | Verification queue, open issues (a seeded delivery dispute), platform overview |
 
-**Fastest test (about 3 minutes):**
-1. Sign in as **Al-Noor** and select **New meal request**. Request 200 meals and publish.
-2. Switch to **Ayesha**, then Explore, open the request and select **Contribute meals**. Enter 50, review and confirm.
-3. Switch to **Al-Noor**, open the contribution under *Needs your review* and select **Accept**. The progress bar now shows 50 accepted and 150 still needed.
-4. On the same page, enter the handover code (a demo shortcut shows it) and select **Mark as received**.
-5. Open **Impact**. *Meals delivered* has gone up by exactly 50.
-6. Switch to **Daastan Kitchen** and pledge the remaining 150. The request becomes **Fully pledged**.
+**Main scenario (about 3 minutes)**
+1. As **Al-Noor**, go to Requests → **New request** and create a request for 200 meals.
+2. As **Ayesha**, open the request, choose **Contribute meals**, pledge 50 and send.
+3. As **Al-Noor**, open Contributions and **Accept**.
+4. As **Daastan Kitchen**, pledge 75.
+5. As **Al-Noor**, accept it, enter each code (shown under "Demo shortcut") and choose **Mark as received**.
+6. Open **Our impact**: delivered has risen by exactly 125.
 
-Tip: open two tabs, one for each role. Changes sync between tabs. **Reset** in the top bar restores the sample data.
+**Demo tools** (Profile → *Demo tools for judges*):
+- offline mode
+- slow connection
+- fail the next save (to test Retry without duplicates)
+- session expiry
+- reset demo data
 
 ## What's real and what's simulated
 
-- **Fully working:** request creation, discovery and filters, partial pledges, capacity reservation, accept, decline, ask a question, reply, cancel, close a request, handover-code completion, dashboards and impact. Every status change is validated.
-- **Demo data:** all organizations, donors and numbers are **fictional sample data**. A banner on every page says so, and seeded items are tagged *Sample*.
-- **Simulated: data is stored in the browser's localStorage** (no backend). Each judge gets a private sandbox. Data doesn't sync between devices.
-- **Simulated: verification.** The verification badges are sample states. No real review process exists yet.
-- **Simulated: sign-in** is a demo account picker, not real authentication.
-- **Not built:** notifications (status is shown in the app), volunteer tasks, Urdu interface, AI-assisted entry, payments.
+- **Working end to end:** every action listed above, with validated status changes, capacity holds, conflict detection, idempotent retries, food-safety warnings, privacy rules, PWA install and offline shell, and Urdu/RTL for the main surfaces.
+- **Simulated backend:**
+  - `src/lib/api.ts` behaves like a remote API: latency, offline, failures, idempotency keys, and re-validation against the latest saved state.
+  - It persists to the browser's `localStorage`, so each judge has a private sandbox and data doesn't cross devices.
+  - Moving to Supabase or another service only means replacing this one file.
+- **Demo data:**
+  - All organizations, people and numbers are **fictional**, labelled "Sample", and there's a banner on every page.
+  - The impact page separates sample data, data you created in this browser, and real-world verified meals, which are **0**.
+- **Not real:**
+  - authentication (demo account picker);
+  - organization document review (sample states);
+  - notifications (shown in the app only);
+  - photography (an original illustration set fills every image slot; licensed photos can be dropped into `src/art/photos.ts`).
+- **Urdu:** covers navigation, hero, calls to action, statuses and meal cards. Forms and operational screens are still in English.
 
-## How it works
-
-- **Need-based giving:** a request says what is needed (type, quantity, date, handover window and general area).
-- **Collective fulfilment:** a pledge *reserves* meals while it waits for review, so donors can't over-give. Declined or cancelled pledges release their meals.
-- **Transparent completion:** contributions move from Pledged to Accepted to Delivered. When a pledge is accepted the donor gets a 4-digit **handover code**. The organization enters it at handover, and only then does the pledge count as **delivered impact**. Delivered is a final status, so nothing is counted twice.
-
-Contribution statuses:
-```
-pending ──accept──▶ accepted ──complete(code)──▶ completed
-   │  ╲clarify▶ clarification ─reply▶ pending
-   ├─decline──▶ declined
-   └─cancel───▶ cancelled   (also from clarification / accepted)
-```
-
-**Privacy and trust**
-- Only a general service area is public.
-- Exact handover instructions are visible only to the organization and to donors it has accepted.
-- No beneficiary data is collected.
-- Donors confirm six food-handling practices adapted from the [WHO Five Keys to Safer Food](https://www.who.int/activities/promoting-safe-food-handling/five-key-to-safer-food).
-- Donors enter a cooked-at time, and Sufra warns them when more than 2 hours would pass before handover.
-- Sufra doesn't certify food safety.
-
-## Run locally / on Replit
+## Run
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # 23 checks of the main journey and edge cases (Node 22+)
-npm run build      # static site in dist/
+npm run dev      # http://localhost:5173
+npm test         # 31 domain + backend checks (Node 22+)
+npm run build    # static site + PWA in dist/
 ```
 
-**Replit:** import this repo. Set Run to `npm run dev`. To deploy, use **Static deployment** with build command `npm run build` and public directory `dist`.
-Routing uses hash URLs (`/#/explore`), so deep links work on any static host with no server rewrites.
+**Replit:**
+- Set Run to `npm run dev`.
+- Deploy as a **Static** deployment: build command `npm run build`, public directory `dist`.
+- HTTPS on the deployed URL enables installation ("Add to Home Screen") and the service worker.
 
 ## Stack
 
-Vite, React 18, TypeScript, Tailwind CSS v4 and lucide-react icons.
-- `src/lib/domain.ts` holds the core logic as pure functions (no React): quantities, transitions, validation and impact.
-- `tests/journey.test.ts` checks that logic.
+Vite, React 18, TypeScript, Tailwind CSS v4, lucide-react and self-hosted Fontsource fonts (Fraunces, Inter, Noto Nastaliq Urdu). No runtime backend.
 
-## Design
-
-- **Palette:** evergreen `#153B33` and deep green `#1F5D4E` on warm cream `#F7F3E8`, with an amber `#E8A94A` accent.
-  - Amber buttons use charcoal text (7:1 contrast) because white on amber fails (2.06:1).
-  - All text pairs are WCAG AA or better.
-- **Type:** Fraunces for headings and Inter for UI text.
-- **Motif:** the *sufra*, the shared floor cloth. It appears as a woven stripe under the header, and in the hero illustration filled plates show meals committed and empty plates show meals still needed.
-- **Accessibility:**
-  - visible focus rings and a skip link
-  - 44px touch targets
-  - labelled fields, with errors shown next to each field and focus moved to the first error
-  - progress bars described in text (meaning never relies on colour alone)
-  - reduced-motion support
-  - mobile bottom navigation
-
-## Build log
-
-The commit history in this repo is the record of the build week.
+| Path | What |
+|---|---|
+| `src/lib/domain.ts` | All business rules as pure functions (tested) |
+| `src/lib/api.ts` | Simulated remote API |
+| `src/lib/store.tsx` | State, session, network, `useMutation` (never reports success before the save completes) |
+| `src/components/` | Design-system components, cards, shared Explore / Request / Impact views |
+| `src/site/` | Public website |
+| `src/app/` | Role-based app |
+| `src/art/` | Illustration set + photo manifest |
+| `public/` | Manifest, icons, service worker |
