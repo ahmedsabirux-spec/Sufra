@@ -14,6 +14,7 @@ const UR: Record<string, string> = {
   'Every table is set': 'ہر دسترخوان',
   together: 'مل کر سجتا ہے',
   heroLead: 'مساجد اور کمیونٹی کچن بتاتے ہیں کہ افطار کے کتنے کھانے درکار ہیں۔ آپ اس میں سے کچھ حصہ دیں — دس ڈبے ہوں یا سو — اور ہم آپ کو دکھائیں گے کہ کھانا دسترخوان تک کب پہنچا۔',
+  'Goodness is better when shared.': 'نیکی بانٹنے سے بڑھتی ہے۔',
   'still needed': 'ابھی درکار',
   'meals still needed': 'کھانے ابھی درکار',
   of: 'میں سے',

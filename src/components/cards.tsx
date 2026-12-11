@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, ChevronRight, Clock, MapPin, Bike, Package, AlertCircle, RefreshCw } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, ChevronRight, Clock, MapPin, Bike, Package, AlertCircle, RefreshCw } from './icons.tsx'
 import type { Contribution, MealRequest, Organization, VolunteerTask } from '../lib/types.ts'
 import { progressOf, contributionsFor } from '../lib/domain.ts'
 import { useStore } from '../lib/store.tsx'
@@ -7,7 +7,6 @@ import { todayIso } from '../lib/seed.ts'
 import { href } from '../lib/router.tsx'
 import { nextStep } from '../lib/nextStep.ts'
 import { useT } from '../lib/i18n.ts'
-import { Art, ART_FOR_MEAL } from '../art/MealArt.tsx'
 import { Avatar, Badge, ContributionPill, MealMeter, RequestPill, VerifiedMark, cx } from './ui.tsx'
 
 /** Discovery card: image-led, one number, slim progress. The full legend lives on the request page. */
@@ -19,23 +18,18 @@ export function MealCard({ req, to, size = 'md' }: { req: MealRequest; to: strin
   const p = progressOf(state, req, today)
   const unit = unitFor(req.mealType, p.remaining)
   return (
-    <article className={cx('group relative flex flex-col overflow-hidden rounded-[22px] bg-surface shadow-[var(--shadow-1)] ring-1 ring-line transition-shadow hover:shadow-[var(--shadow-2)]', size === 'sm' && 'w-[78vw] max-w-[300px] shrink-0 snap-start')}>
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]">
-          <Art kind={ART_FOR_MEAL[req.mealType]} decorative />
-        </div>
-        <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
-          <RequestPill p={p} />
-          {req.isDemo && <Badge tone="outline" className="bg-surface/90 backdrop-blur">{t('Sample data')}</Badge>}
-        </div>
-      </div>
+    <article className={cx('group relative flex flex-col overflow-hidden rounded-[14px] bg-surface ring-1 ring-line transition-shadow hover:ring-ink', size === 'sm' && 'w-[78vw] max-w-[300px] shrink-0 snap-start')}>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <RequestPill p={p} />
+          {req.isDemo && <Badge tone="outline">{t('Sample data')}</Badge>}
+        </div>
         <p className="flex items-center gap-1.5 t-meta">
           <span className="truncate font-medium text-ink-2">{org.name}</span>
           {org.verification === 'verified' && <VerifiedTick />}
         </p>
         <h3 className="mt-1 t-h3 text-evergreen">
-          <a href={href(to)} className="after:absolute after:inset-0 after:rounded-[22px] focus-visible:outline-none">
+          <a href={href(to)} className="after:absolute after:inset-0 after:rounded-[14px] focus-visible:outline-none">
             {req.title}
           </a>
         </h3>
@@ -43,7 +37,7 @@ export function MealCard({ req, to, size = 'md' }: { req: MealRequest; to: strin
           <p className="mb-2 flex items-baseline gap-1.5">
             {p.remaining > 0 ? (
               <>
-                <span className="t-metric text-[1.9rem] text-evergreen">{fmtNum(p.remaining)}</span>
+                <span className="t-metric text-[2.4rem] text-green">{fmtNum(p.remaining)}</span>
                 <span className="t-small text-ink-2">
                   {t('of')} {fmtNum(p.needed)} {unit} {t('still needed')}
                 </span>
@@ -69,10 +63,9 @@ export function MealCard({ req, to, size = 'md' }: { req: MealRequest; to: strin
 
 export function VerifiedTick() {
   return (
-    <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-green" role="img" aria-label="Verified">
-      <path fill="currentColor" d="M8 0l1.9 1.4 2.3-.2.8 2.2 2 1.2-.6 2.3.6 2.3-2 1.2-.8 2.2-2.3-.2L8 16l-1.9-1.4-2.3.2-.8-2.2-2-1.2.6-2.3L1 6.8l2-1.2.8-2.2 2.3.2z" />
-      <path d="M5 8.2 7 10l4-4.2" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span role="img" aria-label="Verified" className="inline-flex shrink-0 items-center text-[0.75rem] font-semibold text-green">
+      ✓
+    </span>
   )
 }
 
@@ -84,13 +77,13 @@ export function OrgCard({ org, to }: { org: Organization; to?: string }) {
   const open = reqs.filter((r) => progressOf(state, r, today).status === 'open').length
   const delivered = reqs.reduce((n, r) => n + progressOf(state, r, today).delivered, 0)
   return (
-    <article className="relative flex h-full flex-col rounded-[22px] border border-line bg-surface p-5">
+    <article className="relative flex h-full flex-col rounded-[14px] border border-line bg-surface p-5">
       <div className="flex items-start gap-3.5">
         <Avatar name={org.name} tone={org.tone} size={52} square />
         <div className="min-w-0">
           <h3 className="t-h3 text-evergreen">
             {to ? (
-              <a href={href(to)} className="after:absolute after:inset-0 after:rounded-[22px]">
+              <a href={href(to)} className="after:absolute after:inset-0 after:rounded-[14px]">
                 {org.name}
               </a>
             ) : (
@@ -122,11 +115,8 @@ export function ContributionCard({ c }: { c: Contribution }) {
   const step = nextStep(state, c, req, 'donor', today)
   const partial = c.status === 'completed' && (c.receivedQuantity ?? c.quantity) < c.quantity
   return (
-    <article className={cx('relative overflow-hidden rounded-[22px] border bg-surface', step.who === 'you' ? 'border-amber shadow-[0_0_0_3px_rgb(232_169_74/0.18)]' : 'border-line')}>
+    <article className={cx('relative overflow-hidden rounded-[14px] border bg-surface', step.who === 'you' ? 'border-green shadow-[0_0_0_3px_rgb(20_108_67/0.12)]' : 'border-line')}>
       <div className="flex gap-3.5 p-4">
-        <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl">
-          <Art kind={ART_FOR_MEAL[req.mealType]} decorative />
-        </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <ContributionPill status={c.status} partial={partial} />
@@ -207,13 +197,13 @@ export function TaskCard({ t, to }: { t: VolunteerTask; to: string }) {
   const label = { open: 'Needs a volunteer', assigned: 'Assigned to you', picked_up: 'Picked up', dropped_off: 'Dropped off', cancelled: 'Cancelled' }[t.status]
   const tone = { open: 'amber', assigned: 'green', picked_up: 'info', dropped_off: 'solid', cancelled: 'neutral' }[t.status] as 'amber'
   return (
-    <article className="relative rounded-[22px] border border-line bg-surface p-4">
+    <article className="relative rounded-[14px] border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <Badge tone={tone}>{label}</Badge>
         <span className="t-meta">{fmtDate(t.date, today, { short: true })} · {fmtTime(t.pickupTime)}</span>
       </div>
       <h3 className="mt-2 t-title">
-        <a href={href(to)} className="after:absolute after:inset-0 after:rounded-[22px]">
+        <a href={href(to)} className="after:absolute after:inset-0 after:rounded-[14px]">
           Collect {fmtNum(c.quantity)} {unitFor(req.mealType, c.quantity)} for {org.name}
         </a>
       </h3>

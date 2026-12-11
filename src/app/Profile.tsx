@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Download, Globe, LogOut, RotateCcw, Smartphone, Wifi, WifiOff, Gauge, ServerCrash, Clock, Repeat, Lock, Check, Share } from 'lucide-react'
+import { Download, Globe, LogOut, RotateCcw, Smartphone, Wifi, WifiOff, Gauge, ServerCrash, Clock, Repeat, Lock, Check, Share } from '../components/icons.tsx'
 import { useStore, useSession } from '../lib/store.tsx'
 import { href, navigate } from '../lib/router.tsx'
 import { ROLE_LABEL } from '../lib/seed.ts'
@@ -46,7 +46,7 @@ export function Profile() {
     <AppPage title="Profile & settings" wide>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-6">
-          <section className="flex items-center gap-4 rounded-[24px] border border-line bg-surface p-5">
+          <section className="flex items-center gap-4 rounded-[14px] border border-line bg-surface p-5">
             <Avatar name={name} tone={org?.tone ?? '#9A4A22'} size={64} square={!!org} />
             <div className="min-w-0">
               <h2 className="t-h3 text-evergreen">{name}</h2>
@@ -58,7 +58,7 @@ export function Profile() {
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-line bg-surface p-5">
+          <section className="rounded-[14px] border border-line bg-surface p-5">
             <SectionHead title="Account" />
             <div className="grid gap-2">
               <LinkButton href={href('/app/welcome')} variant="secondary" className="justify-start">
@@ -78,7 +78,7 @@ export function Profile() {
             <p className="mt-3 t-caption">Demo accounts have no passwords. Real sign-in (phone OTP + organization verification) would replace this in production.</p>
           </section>
 
-          <section className="rounded-[24px] border border-line bg-surface p-5">
+          <section className="rounded-[14px] border border-line bg-surface p-5">
             <SectionHead title="Language" />
             <div className="flex items-center justify-between gap-3">
               <p className="t-small text-ink-2">Navigation, statuses and meal cards are available in Urdu.</p>
@@ -86,7 +86,7 @@ export function Profile() {
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-line bg-surface p-5">
+          <section className="rounded-[14px] border border-line bg-surface p-5">
             <SectionHead title="Install Sufra" />
             {standalone ? (
               <p className="flex items-center gap-2 t-small text-success">
@@ -99,7 +99,7 @@ export function Profile() {
             )}
           </section>
 
-          <section className="rounded-[24px] border border-line bg-surface p-5">
+          <section className="rounded-[14px] border border-line bg-surface p-5">
             <SectionHead title="Privacy" />
             <ul className="grid gap-2 t-small text-ink-2">
               <li className="flex gap-2"><Lock className="mt-0.5 size-4 shrink-0 text-green" aria-hidden /> Your contact note is only visible to organizations receiving your contribution.</li>
@@ -109,7 +109,7 @@ export function Profile() {
           </section>
         </div>
 
-        <section aria-labelledby="sim-h" className="h-fit rounded-[24px] border-2 border-dashed border-amber/60 bg-amber-soft/50 p-5">
+        <section aria-labelledby="sim-h" className="h-fit rounded-[14px] border-2 border-dashed border-amber/60 bg-amber-soft/50 p-5">
           <h2 id="sim-h" className="t-h3 text-evergreen">Demo tools for judges</h2>
           <p className="mt-1 t-small text-ink-2">Simulate real-world conditions. Sufra’s demo backend behaves like a remote server: actions wait for a response, fail safely, and never show success unless saved.</p>
           <div className="mt-5 grid gap-3">
@@ -183,7 +183,7 @@ export function Install() {
   const ios = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent)
   return (
     <AppPage title="Install Sufra" back="/app/profile">
-      <div className="rounded-[28px] bg-evergreen p-6 text-on-dark on-dark">
+      <div className="rounded-[14px] bg-evergreen p-6 text-on-dark on-dark">
         <Smartphone className="size-10 text-amber" aria-hidden />
         <h2 className="mt-3 t-h2">Sufra on your home screen</h2>
         <p className="mt-2 t-small text-on-dark-2">Sufra is a Progressive Web App: it installs from the browser, opens full-screen like an app, and keeps the pages you’ve viewed available offline. It is not an App Store download.</p>

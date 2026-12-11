@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Menu, FlaskConical, ArrowRight } from 'lucide-react'
+import { Menu, FlaskConical, ArrowRight } from '../components/icons.tsx'
 import { useStore, useSession } from '../lib/store.tsx'
 import { href } from '../lib/router.tsx'
 import { useT } from '../lib/i18n.ts'
@@ -47,7 +47,7 @@ export function SiteShell({ route, children, tone = 'canvas' }: { route: string;
                 className={cx(
                   'relative rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors',
                   dark ? 'hover:bg-white/10' : 'hover:bg-sunken',
-                  route === n.key && (dark ? 'text-amber' : 'text-green after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-amber'),
+                  route === n.key && (dark ? 'text-[#7fd1a6]' : 'text-green after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-amber'),
                 )}
               >
                 {t(n.label)}
@@ -120,7 +120,7 @@ function SiteFooter() {
       <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.3fr_2fr]">
         <div>
           <Logo onDark />
-          <p className="mt-4 max-w-sm font-display text-2xl text-on-dark" style={{ fontVariationSettings: '"SOFT" 100' }}>
+          <p className="mt-4 max-w-sm font-display text-2xl text-on-dark">
             Goodness is better when shared.
           </p>
           <p className="mt-3 max-w-sm t-small">
@@ -134,7 +134,7 @@ function SiteFooter() {
               <ul className="mt-3 grid gap-2 t-small">
                 {links.map(([l, to]) => (
                   <li key={l}>
-                    <a href={href(to)} className="hover:text-amber hover:underline">
+                    <a href={href(to)} className="hover:text-[#7fd1a6] hover:underline">
                       {l}
                     </a>
                   </li>

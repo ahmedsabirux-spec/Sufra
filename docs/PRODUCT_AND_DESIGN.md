@@ -66,54 +66,52 @@ Messages, reschedules, volunteer updates, failed code attempts, edits to the req
 
 **Capacity:** pending, clarification and accepted pledges hold their full quantity. A completed pledge holds only what was received. Declined, cancelled and not-received pledges release everything they held.
 
-## 4. Two visual directions
+## 4. Visual direction (v3, locked: G)
 
-![Direction boards](directions/directions.jpg)
+v2 compared two directions (A · Shared Table and B · Community in Motion) and shipped A. For v3, ten new
+typography-only directions (A–J) were made, three were applied to the real product (A, G and I), and **G** was
+locked. The full brief for G is in [ROUND-2-CONTEXT.md](ROUND-2-CONTEXT.md).
 
-| Criterion | A · Shared Table | B · Community in Motion |
-|---|---|---|
-| Brand relevance | ●●● The sufra itself becomes the interface: plates, runner, cloth | ●○○ Abstract dots, could belong to any network |
-| Trust | ●●● Calm, editorial, food-first | ●●○ Energetic, but a public activity feed exposes donors |
-| Visual distinction | ●●● A warm serif and the table metaphor are rare in charity UI | ●●○ Distinctive, but close to fintech or startup styling |
-| Usability | ●●● Light grounds, easy to read in long forms | ●●○ Large dark fields tire the eye in long tasks |
-| Responsiveness | ●●● | ●●○ The rotated grid crops on phones |
-| Accessibility | ●●● All text pairs AA or better | ●●○ Amber-on-green labels sit close to the AA limit at small sizes |
-| Build feasibility | ●●● | ●●● |
+**Premise.** Today iftar offers arrive as scattered WhatsApp forwards — the same messages repeated, out of order.
+Sufra turns that chatter into one calm, legible statement of need.
 
-**Choice: A.** From B we kept two things:
-- the plate grid as a data visual (`PlateTable`, where each plate is N meals);
-- its number-led rows for coordinator screens (`RequestRow`).
+**Invariants**
+- Disorder above, order below. Activity, notifications and sample messages are small, italic and slate; decisions are
+  large, upright and aligned.
+- Green is used only for what is still needed and for the next action.
+- No illustration, icon family or SVG. Type, flat colour, hairlines and whitespace carry the interface. Directional and
+  confirming marks (→ ✓ × + −) are typed glyphs.
+- Urdu is set in Gulzar Nastaliq and is never italic.
 
 ## 5. Design system (live at `#/design-system`)
 
 **Colour**
-- **Brand:** evergreen `#153B33` (structure), green `#1F5D4E` (primary), amber `#E8A94A` (the act of giving; ink text only), clay `#9A4A22` (food warmth, urgency).
-- **Surfaces:** canvas `#F7F3E8`, surface `#FFFDF8`, sunken `#EFE8D6`.
-- **Text:** ink `#252B28`, ink-2 `#4D5651`, ink-3 `#5E6762`.
-- **Semantic:** success `#1E6B45`, warning `#8F4F00`, danger `#A23B2A`, info `#2B4C7E`, each with a soft tint.
-- Every text pair is AA or better; the measured ratios are on the design-system page. Status always pairs a colour with an icon and a word.
+- Ink `#121417` (statements, body, received marks), slate `#5E6875` (chatter, meta), green `#146C43` (remaining need
+  and action; white text on it 6.4:1).
+- Surfaces: canvas `#F3F5F7`, surface `#FFFFFF`, sunken `#E7EBEF`, line `#DDE2E7`.
+- Semantic: warning `#8A4B00`, danger `#A3271B`, info `#2F4F78`, each on a soft tint (all ≥ 5.8:1).
+- Progress marks: black = received, green = accepted, grey = awaiting review, pale = still needed. Status is never colour
+  alone; every pill carries a word.
 
 **Type**
-- Fraunces Variable (SOFT and opsz axes) for display, headings and metrics, with tabular lining numerals.
-- Inter Variable for the interface.
-- Noto Nastaliq Urdu for اردو, with a per-script font fallback.
-- All fonts are self-hosted, so they work offline and when Google Fonts is blocked (v1 lost its typeface there).
-- Tokens: `t-display`, `t-hero`, `t-h1`–`t-h3`, `t-title`, `t-body`, `t-lead`, `t-small`, `t-label`, `t-meta`, `t-caption`, `t-metric`.
+- Schibsted Grotesk (variable, roman + italic; SIL OFL 1.1) for all Latin text and numbers.
+- Gulzar (SIL OFL 1.1) for Urdu, loaded only for Arabic-script code points.
+- Both self-hosted in `src/assets/fonts/` with licences beside them.
+- Tokens: `t-display`, `t-statement`, `t-hero`, `t-h1`–`t-h3`, `t-title`, `t-body`, `t-lead`, `t-small`, `t-label`,
+  `t-chatter`, `t-need`, `t-meta`, `t-caption`, `t-metric`.
 
-**Space, radius, elevation and icons**
-- Spacing is a 4 px scale.
-- Radius: 12 inputs, 16 list items, 22 cards, 24–28 panels, pills for buttons and chips.
-- Shadows: three levels (card, hover, sheet).
-- Icons: Lucide only, at 16, 20, 22 and 24 px.
+**Shape and space**
+- 4 px spacing scale; radius 10 for buttons and inputs, 14 for cards, 18 for panels; hairline borders instead of shadows.
+- Image slots are typeset plates (`<Art>`): chatter above, one upright word below, with the Urdu name. Licensed photos
+  can replace them through `src/art/photos.ts`.
 
-**Components**
-- **Actions and controls:** `Button` (give / primary / secondary / ghost / quiet / danger / inverse, with a loading state), `ChoiceGroup` (real checkboxes or radios styled as chips), `QuantityStepper`.
-- **Status and progress:** `ContributionPill`, `RequestPill`, `VerifiedMark`, `MealMeter`, `PlateTable`, `Metric`.
-- **Cards:** `MealCard` (image-led discovery), `ContributionCard` (status plus next step), `IncomingCard` (coordinator queue), `RequestRow`, `OrgCard`, `TaskCard`. These are deliberately different shapes for different jobs.
-- **Feedback and overlays:** `Sheet` (bottom sheet on phones, dialog on desktop, with focus trap), `Toasts` (with a Retry action), `Callout`, `ErrorSummary` (role="alert", focused on submit), `EmptyState` (illustrated), `SkeletonList`, `NetworkBanner`.
-- **Layout:** `AppPage` and `StickyActions`.
+**Components** are unchanged from v2 in behaviour (`Button`, `ChoiceGroup`, `QuantityStepper`, `ContributionPill`,
+`RequestPill`, `MealMeter`, `PlateTable` — now a row of marks — `Metric`, `MealCard`, `ContributionCard`,
+`IncomingCard`, `RequestRow`, `OrgCard`, `TaskCard`, `Sheet`, `Toasts`, `Callout`, `ErrorSummary`, `EmptyState`,
+`SkeletonList`, `NetworkBanner`, `AppPage`, `StickyActions`).
 
-**Motion:** rise on step change, pop on the pledge confirmation, staggered plates filling up, and the meter animating its width. Everything is disabled under `prefers-reduced-motion`.
+**Motion:** rise on step change, pop on the pledge confirmation, marks filling in sequence. Disabled under
+`prefers-reduced-motion`.
 
 ## 6. Imagery direction
 

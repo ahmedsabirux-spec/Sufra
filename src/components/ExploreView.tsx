@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Search, SlidersHorizontal, LocateFixed, X, Flame } from 'lucide-react'
+import { Search, SlidersHorizontal, LocateFixed, X, Flame } from './icons.tsx'
 import { useStore } from '../lib/store.tsx'
 import { progressOf, addDaysIso } from '../lib/domain.ts'
 import { coordsFor, todayIso } from '../lib/seed.ts'

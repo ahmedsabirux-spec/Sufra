@@ -10,13 +10,12 @@ import {
   Lock,
   Bike,
   Flag,
-  PartyPopper,
   Lightbulb,
   CircleSlash,
   MessageSquare,
   RefreshCw,
   AlertTriangle,
-} from 'lucide-react'
+} from '../components/icons.tsx'
 import { useMutation, useStore, useSession } from '../lib/store.tsx'
 import { act, canDo, canSeeCoordination, createTask, MAX_CODE_ATTEMPTS, progressOf, raiseIssue, safetyWarnings, type ContributionAction } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -24,7 +23,6 @@ import { nextStep } from '../lib/nextStep.ts'
 import { fmtAgo, fmtDate, fmtNum, fmtTime, fmtWindow, unitFor } from '../lib/format.ts'
 import { href } from '../lib/router.tsx'
 import type { Contribution, Issue, MealRequest } from '../lib/types.ts'
-import { Art, ART_FOR_MEAL } from '../art/MealArt.tsx'
 import { Badge, Button, Callout, ChoiceGroup, ContributionPill, EmptyState, Field, LinkButton, MealMeter, Sheet, cx, inputCls } from '../components/ui.tsx'
 import { AppPage } from './AppShell.tsx'
 
@@ -88,7 +86,7 @@ export default function ContributionPage({ id, isNew }: { id: string; isNew?: bo
 
       <Timeline c={c} req={req} />
 
-      <div className={cx('mt-5 rounded-[24px] p-5', step.who === 'you' ? 'bg-amber-soft ring-2 ring-amber' : 'bg-surface ring-1 ring-line')}>
+      <div className={cx('mt-5 rounded-[14px] p-5', step.who === 'you' ? 'bg-amber-soft ring-2 ring-amber' : 'bg-surface ring-1 ring-line')}>
         <p className="t-caption !font-semibold uppercase tracking-wide">{step.who === 'you' ? 'Your next step' : step.who === 'them' ? 'What happens next' : 'Outcome'}</p>
         <h2 className="mt-1 t-h3 text-evergreen">{step.title}</h2>
         <p className="mt-1 t-small text-ink-2">{step.detail}</p>
@@ -103,7 +101,7 @@ export default function ContributionPage({ id, isNew }: { id: string; isNew?: bo
         <Details c={c} req={req} isOrg={isOrg || isAdmin} />
         <Activity c={c} donorName={donor.name} orgName={org.name} issues={state.issues.filter((i) => i.contributionId === c.id)} />
       </div>
-      <div className="mt-5 rounded-[24px] border border-line bg-surface p-5">
+      <div className="mt-5 rounded-[14px] border border-line bg-surface p-5">
         <p className="t-label">{req.title}</p>
         <p className="mb-3 t-meta">Request progress · {org.name}</p>
         <MealMeter p={progressOf(state, req, today)} />
@@ -116,12 +114,9 @@ function PledgeSent({ c, req }: { c: Contribution; req: MealRequest }) {
   const { state } = useStore()
   const org = state.organizations.find((o) => o.id === req.orgId)!
   return (
-    <div className="on-dark mb-6 overflow-hidden rounded-[28px] bg-evergreen text-on-dark" role="status">
-      <div className="h-1.5 stripe" aria-hidden />
+    <div className="on-dark mb-6 overflow-hidden rounded-[14px] bg-evergreen text-on-dark" role="status">
       <div className="flex items-start gap-4 p-5 sm:p-6">
-        <span className="grid size-14 shrink-0 animate-pop place-items-center rounded-full bg-amber text-ink" aria-hidden>
-          <PartyPopper className="size-7" />
-        </span>
+        <span className="grid size-14 shrink-0 animate-pop place-items-center rounded-[12px] bg-green text-2xl font-bold text-white" aria-hidden>✓</span>
         <div>
           <h2 className="t-h2">Pledge sent. JazakAllah khair!</h2>
           <p className="mt-1 t-small text-on-dark-2">
@@ -207,7 +202,7 @@ function DonorActions({ c, req }: { c: Contribution; req: MealRequest }) {
         />
       )}
       {c.status === 'accepted' && (
-        <div className="overflow-hidden rounded-[24px] border border-green/25 bg-surface">
+        <div className="overflow-hidden rounded-[14px] border border-green/25 bg-surface">
           <div className="grid gap-5 bg-green-soft p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
             <div className="rounded-2xl bg-surface px-6 py-4 text-center ring-1 ring-green/20">
               <p className="t-caption !font-semibold uppercase tracking-wider">Handover code</p>
@@ -284,7 +279,7 @@ function OrgActions({ c, req }: { c: Contribution; req: MealRequest }) {
   return (
     <>
       {(c.status === 'pending' || c.status === 'clarification') && (
-        <div className="rounded-[24px] border border-line bg-surface p-5">
+        <div className="rounded-[14px] border border-line bg-surface p-5">
           <h2 className="t-h3 text-evergreen">Your decision</h2>
           {!c.meetsRequirements && (
             <div className="mt-3">
@@ -312,7 +307,7 @@ function OrgActions({ c, req }: { c: Contribution; req: MealRequest }) {
       )}
 
       {c.status === 'accepted' && (
-        <div className="rounded-[24px] border border-line bg-surface p-5">
+        <div className="rounded-[14px] border border-line bg-surface p-5">
           <h2 className="flex items-center gap-2 t-h3 text-evergreen">
             <KeyRound className="size-5" aria-hidden /> Confirm what arrived
           </h2>
@@ -561,7 +556,7 @@ function ReplyBox({ title, quote, c, action, label, cta, success }: { title: str
   const [note, setNote] = useState('')
   const m = useMutation()
   return (
-    <div className="rounded-[24px] border border-info/25 bg-info-soft p-5">
+    <div className="rounded-[14px] border border-info/25 bg-info-soft p-5">
       <h2 className="flex items-center gap-2 t-h3 text-evergreen">
         <MessageCircleQuestion className="size-5 text-info" aria-hidden /> {title}:
       </h2>
@@ -601,11 +596,8 @@ function Details({ c, req, isOrg }: { c: Contribution; req: MealRequest; isOrg: 
   if (isOrg) rows.push(['Donor', `${donor.name} · ${donor.kind} · ${donor.area}`], ['Donor note', c.donorNote || '—'])
   rows.push(['Food-handling', c.safetyAcknowledged ? 'Committed by donor (not verified by Sufra)' : 'Not confirmed'])
   return (
-    <section aria-labelledby="details-h" className="overflow-hidden rounded-[24px] border border-line bg-surface">
+    <section aria-labelledby="details-h" className="overflow-hidden rounded-[14px] border border-line bg-surface">
       <div className="flex items-center gap-3 border-b border-line p-4">
-        <div className="size-12 shrink-0 overflow-hidden rounded-xl">
-          <Art kind={ART_FOR_MEAL[req.mealType]} decorative />
-        </div>
         <h2 id="details-h" className="t-h3 text-evergreen">
           Contribution details
         </h2>
@@ -651,7 +643,7 @@ function Activity({ c, donorName, orgName, issues }: { c: Contribution; donorNam
     }[h.status]
   }
   return (
-    <section aria-labelledby="act-h" className="rounded-[24px] border border-line bg-surface p-5">
+    <section aria-labelledby="act-h" className="rounded-[14px] border border-line bg-surface p-5">
       <h2 id="act-h" className="t-h3 text-evergreen">
         Messages & activity
       </h2>
@@ -660,10 +652,10 @@ function Activity({ c, donorName, orgName, issues }: { c: Contribution; donorNam
           <li key={i} className="relative">
             <span className={cx('absolute -start-[27px] top-1.5 size-3 rounded-full ring-4 ring-surface', h.kind === 'code-failed' || h.status === 'declined' || h.status === 'not_received' ? 'bg-danger' : h.kind === 'message' ? 'bg-info' : 'bg-green')} aria-hidden />
             <p className="t-small">
-              <b className="font-semibold">{label(h)}</b> <span className="t-caption">· {fmtAgo(h.at)}</span>
+              <span className="t-chatter !text-ink-2">{label(h)}</span> <span className="t-caption">· {fmtAgo(h.at)}</span>
             </p>
             {h.note && h.kind !== 'volunteer' && (
-              <p className={cx('mt-1.5 rounded-2xl px-3.5 py-2.5 t-small', h.by === 'donor' ? 'bg-amber-soft' : 'bg-sunken')}>
+              <p className={cx('mt-1.5 rounded-[10px] px-3.5 py-2.5 t-small', h.by === 'donor' ? 'bg-surface ring-1 ring-line' : 'bg-sunken')}>
                 {h.kind === 'message' || h.status === 'clarification' || h.kind === 'status' ? '“' : ''}
                 {h.note}
                 {h.kind === 'message' || h.status === 'clarification' || h.kind === 'status' ? '”' : ''}

@@ -20,7 +20,7 @@ import {
   Hourglass,
   Ban,
   Flame,
-} from 'lucide-react'
+} from './icons.tsx'
 import type { ContributionStatus, Organization } from '../lib/types.ts'
 import type { RequestProgress, RequestStatus } from '../lib/domain.ts'
 import { fmtNum } from '../lib/format.ts'
@@ -34,16 +34,16 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 type Variant = 'primary' | 'give' | 'secondary' | 'ghost' | 'danger' | 'inverse' | 'quiet'
 type Size = 'sm' | 'md' | 'lg'
 const btnBase =
-  'relative inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 whitespace-nowrap'
+  'relative inline-flex select-none items-center justify-center gap-2 rounded-[10px] font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 whitespace-nowrap'
 const btnSize: Record<Size, string> = { sm: 'min-h-10 px-3.5 text-sm', md: 'min-h-11 px-5 text-[15px]', lg: 'min-h-13 px-6 text-base' }
 const btnVar: Record<Variant, string> = {
-  primary: 'bg-green text-white hover:bg-evergreen shadow-[inset_0_-2px_0_rgb(0_0_0/0.15)]',
-  give: 'bg-amber text-ink hover:bg-amber-strong shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]',
-  secondary: 'border-[1.5px] border-green/45 bg-surface text-green hover:border-green hover:bg-green-soft',
+  primary: 'bg-green text-white hover:bg-green-600',
+  give: 'bg-green text-white hover:bg-green-600',
+  secondary: 'border border-line-strong bg-surface text-ink hover:border-ink',
   ghost: 'text-green hover:bg-green-soft',
   quiet: 'text-ink-2 hover:bg-sunken',
   danger: 'border-[1.5px] border-danger/40 bg-surface text-danger hover:bg-danger-soft',
-  inverse: 'bg-canvas text-evergreen hover:bg-white',
+  inverse: 'bg-canvas text-ink hover:bg-white',
 }
 type BtnProps = { variant?: Variant; size?: Size; loading?: boolean; loadingText?: string }
 export function Button({ variant = 'primary', size = 'md', loading, loadingText, className, children, disabled, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & BtnProps) {
@@ -76,7 +76,7 @@ type Tone = 'neutral' | 'green' | 'amber' | 'clay' | 'success' | 'warning' | 'da
 const tones: Record<Tone, string> = {
   neutral: 'bg-sunken text-ink-2',
   green: 'bg-green-soft text-green',
-  amber: 'bg-amber-soft text-amber-ink',
+  amber: 'bg-sunken text-ink-2',
   clay: 'bg-clay-soft text-clay',
   success: 'bg-success-soft text-success',
   warning: 'bg-warning-soft text-warning',
@@ -87,7 +87,7 @@ const tones: Record<Tone, string> = {
 }
 export function Badge({ children, tone = 'neutral', className, icon }: { children: ReactNode; tone?: Tone; className?: string; icon?: ReactNode }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-xs font-semibold whitespace-nowrap [&>svg]:size-3.5 [&>svg]:shrink-0', tones[tone], className)}>
+    <span className={cx('inline-flex items-center gap-1 rounded-md px-2 py-[3px] text-xs font-semibold whitespace-nowrap [&>svg]:size-3.5 [&>svg]:shrink-0', tones[tone], className)}>
       {icon}
       {children}
     </span>
@@ -114,7 +114,7 @@ export function ContributionPill({ status, partial }: { status: ContributionStat
 }
 
 export const REQUEST_META: Record<RequestStatus, { label: string; tone: Tone; icon: typeof Clock3 }> = {
-  open: { label: 'Open', tone: 'amber', icon: Clock3 },
+  open: { label: 'Open', tone: 'green', icon: Clock3 },
   'fully-pledged': { label: 'Fully pledged', tone: 'info', icon: Hourglass },
   fulfilled: { label: 'Fulfilled', tone: 'green', icon: CheckCircle2 },
   delivered: { label: 'Delivered', tone: 'solid', icon: PackageCheck },
@@ -127,7 +127,7 @@ export function RequestPill({ p }: { p: Pick<RequestProgress, 'status' | 'urgent
   const t = useT()
   if (p.urgent)
     return (
-      <Badge tone="clay" icon={<Flame aria-hidden />}>
+      <Badge tone="solid" icon={<Flame aria-hidden />}>
         {t('Urgent')}
       </Badge>
     )
@@ -162,7 +162,7 @@ export function VerifiedMark({ org, withNote, onDark }: { org: Organization; wit
   )
 }
 
-export function Avatar({ name, tone = '#1F5D4E', size = 40, square }: { name: string; tone?: string; size?: number; square?: boolean }) {
+export function Avatar({ name, size = 40, square }: { name: string; tone?: string; size?: number; square?: boolean }) {
   const letters = name
     .split(/[\s&-]+/)
     .filter((w) => /^[A-Z]/.test(w))
@@ -172,8 +172,8 @@ export function Avatar({ name, tone = '#1F5D4E', size = 40, square }: { name: st
   return (
     <span
       aria-hidden
-      className={cx('grid shrink-0 place-items-center font-display font-semibold text-white', square ? 'rounded-[30%]' : 'rounded-full')}
-      style={{ width: size, height: size, background: tone, fontSize: size * 0.38 }}
+      className={cx('grid shrink-0 place-items-center font-display font-semibold text-white', square ? 'rounded-[22%]' : 'rounded-full')}
+      style={{ width: size, height: size, background: square ? '#121417' : '#5E6875', fontSize: size * 0.38 }}
     >
       {letters}
     </span>
@@ -186,15 +186,15 @@ export function MealMeter({ p, size = 'md', legend = true, unit = 'meals' }: { p
   const label = `${fmtNum(p.delivered)} received, ${fmtNum(p.accepted)} accepted, ${fmtNum(p.awaitingReview)} awaiting review, ${fmtNum(p.remaining)} still needed — of ${fmtNum(p.needed)} ${unit}`
   return (
     <div>
-      <div role="img" aria-label={label} className={cx('flex w-full overflow-hidden rounded-full bg-sunken', size === 'sm' ? 'h-2' : size === 'lg' ? 'h-4' : 'h-3')}>
-        <span className="bg-evergreen transition-[width] duration-700 ease-out" style={{ width: pct(p.delivered) }} />
-        <span className="bg-green-600 transition-[width] duration-700 ease-out" style={{ width: pct(p.accepted) }} />
+      <div role="img" aria-label={label} className={cx('flex w-full gap-px overflow-hidden rounded-[3px] bg-sunken', size === 'sm' ? 'h-2' : size === 'lg' ? 'h-4' : 'h-3')}>
+        <span className="bg-ink transition-[width] duration-700 ease-out" style={{ width: pct(p.delivered) }} />
+        <span className="bg-green transition-[width] duration-700 ease-out" style={{ width: pct(p.accepted) }} />
         <span className="hatch transition-[width] duration-700 ease-out" style={{ width: pct(p.awaitingReview) }} />
       </div>
       {legend && (
         <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 t-caption" aria-hidden>
-          <Key swatch="bg-evergreen" label="Received" n={p.delivered} />
-          <Key swatch="bg-green-600" label="Accepted" n={p.accepted} />
+          <Key swatch="bg-ink" label="Received" n={p.delivered} />
+          <Key swatch="bg-green" label="Accepted" n={p.accepted} />
           <Key swatch="hatch" label="Awaiting review" n={p.awaitingReview} />
           <Key swatch="bg-sunken ring-1 ring-line-strong" label="Still needed" n={p.remaining} />
         </ul>
@@ -205,7 +205,7 @@ export function MealMeter({ p, size = 'md', legend = true, unit = 'meals' }: { p
 function Key({ swatch, label, n }: { swatch: string; label: string; n: number }) {
   return (
     <li className="inline-flex items-center gap-1.5">
-      <span className={cx('inline-block size-2.5 rounded-full', swatch)} />
+      <span className={cx('inline-block size-2.5 rounded-[2px]', swatch)} />
       {label} <b className="font-semibold text-ink tabular-nums">{fmtNum(n)}</b>
     </li>
   )
@@ -223,23 +223,23 @@ export function PlateTable({ p, per, compact, onDark }: { p: RequestProgress; pe
     return 'empty'
   })
   return (
-    <figure className={cx('rounded-[22px] p-3 sm:p-4', onDark ? 'bg-white/6 ring-1 ring-white/10' : 'bg-[#EFE3C8] shadow-[inset_0_0_0_6px_#E6D4AA]')}>
-      <div className={cx('grid gap-1.5 sm:gap-2', compact ? 'grid-cols-10' : 'grid-cols-[repeat(auto-fill,minmax(26px,1fr))]')} aria-hidden>
+    <figure>
+      <div className={cx('grid gap-[3px]', compact ? 'grid-cols-[repeat(15,minmax(0,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(14px,1fr))]')} aria-hidden>
         {plates.map((s, i) => (
           <span
             key={i}
             className={cx(
-              'aspect-square rounded-full transition-all duration-500',
-              s === 'received' && 'bg-[radial-gradient(circle_at_45%_40%,#F6E2B5_0_38%,#D9A24E_39%_56%,#fff_57%)] shadow-[0_2px_0_#d3bf92]',
-              s === 'accepted' && 'bg-[radial-gradient(circle_at_45%_40%,#F6E2B5_0_38%,#2A7563_39%_56%,#fff_57%)] shadow-[0_2px_0_#d3bf92]',
-              s === 'pending' && 'bg-white ring-2 ring-amber ring-inset',
-              s === 'empty' && (onDark ? 'border-2 border-dashed border-white/25' : 'border-2 border-dashed border-[#C9B68A]'),
+              'h-3.5 rounded-[2px] transition-colors duration-500',
+              s === 'received' && (onDark ? 'bg-on-dark' : 'bg-ink'),
+              s === 'accepted' && (onDark ? 'bg-[#7fd1a6]' : 'bg-green'),
+              s === 'pending' && 'bg-[#8a94a1]',
+              s === 'empty' && (onDark ? 'bg-white/15' : 'bg-line'),
             )}
             style={{ transitionDelay: `${Math.min(i * 12, 400)}ms` }}
           />
         ))}
       </div>
-      <figcaption className={cx('mt-2.5 t-caption', onDark && 'text-on-dark-2')}>Each plate is {step} meals.</figcaption>
+      <figcaption className={cx('mt-2 t-caption', onDark && 'text-on-dark-2')}>Each mark is {step} meals · black received, green accepted, grey awaiting review.</figcaption>
     </figure>
   )
 }
@@ -341,7 +341,7 @@ export function ChoiceGroup({
                 }}
               />
               <span className={cx('grid size-5 shrink-0 place-items-center border-[1.5px] transition-colors', multiple ? 'rounded-md' : 'rounded-full', on ? 'border-green bg-green text-white' : 'border-line-strong bg-white')} aria-hidden>
-                {on && (multiple ? <svg viewBox="0 0 16 16" className="size-3.5"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> : <span className="size-2 rounded-full bg-white" />)}
+                {on && (multiple ? <span className="text-[13px] leading-none font-bold">✓</span> : <span className="size-2 rounded-full bg-white" />)}
               </span>
               <span>
                 {o.label}
@@ -407,9 +407,9 @@ export function Callout({ tone = 'info', title, children, icon, action }: { tone
 
 export function EmptyState({ art, icon, title, children, action, compact }: { art?: ArtKind; icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode; compact?: boolean }) {
   return (
-    <div className={cx('flex flex-col items-center rounded-3xl border border-dashed border-line-strong bg-surface/70 text-center', compact ? 'px-5 py-7' : 'px-6 py-10')}>
+    <div className={cx('flex flex-col items-center rounded-[14px] border border-dashed border-line-strong bg-surface/70 text-center', compact ? 'px-5 py-7' : 'px-6 py-10')}>
       {art ? (
-        <div className="mb-4 h-24 w-32 overflow-hidden rounded-2xl" aria-hidden>
+        <div className="mb-4 h-20 w-36 overflow-hidden rounded-xl" aria-hidden>
           <Art kind={art} decorative />
         </div>
       ) : (
@@ -496,7 +496,7 @@ export function Sheet({ open, onClose, title, children, footer, size = 'md' }: {
         aria-modal="true"
         aria-labelledby={titleId}
         className={cx(
-          'relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-[var(--shadow-3)] animate-sheet sm:animate-rise sm:rounded-[28px]',
+          'relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-[var(--shadow-3)] animate-sheet sm:animate-rise sm:rounded-[14px]',
           size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg',
         )}
       >
@@ -568,7 +568,7 @@ export function NetworkBanner() {
 export function Metric({ label, value, hint, tone = 'default', icon }: { label: string; value: number | string; hint?: ReactNode; tone?: 'default' | 'pledged' | 'accepted' | 'delivered'; icon?: ReactNode }) {
   const t = {
     default: 'bg-surface border-line',
-    pledged: 'bg-amber-soft border-amber/40',
+    pledged: 'bg-surface border-line',
     accepted: 'bg-green-soft border-green/20',
     delivered: 'bg-evergreen border-evergreen text-on-dark',
   }[tone]

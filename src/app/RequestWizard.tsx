@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Pencil, Send, Lock, Info } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pencil, Send, Lock, Info } from '../components/icons.tsx'
 import { useMutation, useStore, useSession } from '../lib/store.tsx'
 import { DIETARY, PACKAGING, REQUEST_STEPS, contributionsFor, createRequest, draftFromRequest, progressOf, updateRequest, validateRequest, type Errors, type RequestDraft } from '../lib/domain.ts'
 import { addDays, todayIso } from '../lib/seed.ts'
@@ -191,7 +191,7 @@ export default function RequestWizard({ editId }: { editId?: string }) {
         {isReview && (
           <>
             <h2 className="t-h2 text-evergreen">Review and {existing ? 'save' : 'publish'}</h2>
-            <div className="overflow-hidden rounded-[24px] border border-line bg-surface">
+            <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
               <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-4 border-b border-line p-4">
                 <div className="aspect-square overflow-hidden rounded-2xl">{d.mealType && <Art kind={ART_FOR_MEAL[d.mealType as MealType]} decorative />}</div>
                 <div className="min-w-0">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Pencil, Send, ShieldCheck, AlertTriangle, History } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Pencil, Send, ShieldCheck, AlertTriangle, History } from '../components/icons.tsx'
 import { useMutation, useStore, useSession } from '../lib/store.tsx'
 import {
   ALLERGENS,
@@ -17,7 +17,6 @@ import { todayIso } from '../lib/seed.ts'
 import { fmtDate, fmtNum, fmtTime, fmtWindow, unitFor } from '../lib/format.ts'
 import { href, navigate } from '../lib/router.tsx'
 import type { Handover, Storage } from '../lib/types.ts'
-import { Art, ART_FOR_MEAL } from '../art/MealArt.tsx'
 import { Button, Callout, ChoiceGroup, ErrorSummary, Field, LinkButton, MealMeter, PlateTable, QuantityStepper, VerifiedMark, cx, inputCls } from '../components/ui.tsx'
 import { ExternalLink } from '../components/cards.tsx'
 import { AppPage, StickyActions } from './AppShell.tsx'
@@ -193,10 +192,7 @@ export default function Contribute({ id }: { id: string }) {
             <h2 id="s0" className="t-h2 text-evergreen">
               How many {unit} can you give?
             </h2>
-            <div className="flex items-center gap-4 rounded-[22px] border border-line bg-surface p-4">
-              <div className="size-16 shrink-0 overflow-hidden rounded-2xl">
-                <Art kind={ART_FOR_MEAL[req.mealType]} decorative />
-              </div>
+            <div className="flex items-center gap-4 rounded-[14px] border border-line bg-surface p-4">
               <div className="min-w-0">
                 <p className="t-title">{req.mealType}</p>
                 <p className="t-meta">{fmtDate(req.date, today)} · {fmtWindow(req.windowStart, req.windowEnd)} · {req.area}</p>
@@ -213,7 +209,7 @@ export default function Contribute({ id }: { id: string }) {
                 </button>
               ))}
             </div>
-            <div className="rounded-[22px] bg-surface p-4 ring-1 ring-line" aria-live="polite">
+            <div className="rounded-[14px] bg-surface p-4 ring-1 ring-line" aria-live="polite">
               <p className="mb-3 t-label">{qOk ? `With your ${fmtNum(q)}, ${fmtNum(preview.remaining)} ${unit} will still be needed` : `${fmtNum(p.remaining)} of ${fmtNum(p.needed)} ${unit} still needed`}</p>
               <PlateTable p={preview} />
             </div>
@@ -242,7 +238,7 @@ export default function Contribute({ id }: { id: string }) {
               }}
               error={errors.allergens}
             />
-            <div className="rounded-[22px] border border-line bg-surface p-4">
+            <div className="rounded-[14px] border border-line bg-surface p-4">
               <p className="t-label">{org.name} asked for:</p>
               <p className="mt-1 t-small text-ink-2">{[...req.dietary, ...req.packaging].join(' · ')}</p>
               {req.notes && <p className="mt-1 t-small text-ink-3">{req.notes}</p>}
@@ -352,7 +348,7 @@ export default function Contribute({ id }: { id: string }) {
             <h2 id="s4" className="t-h2 text-evergreen">
               Check and send
             </h2>
-            <div className="overflow-hidden rounded-[24px] border border-line bg-surface">
+            <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
               <div className="on-dark flex items-center gap-4 bg-evergreen p-5 text-on-dark">
                 <div className="min-w-0 flex-1">
                   <p className="t-small text-on-dark-2">You’re pledging</p>
@@ -360,9 +356,6 @@ export default function Contribute({ id }: { id: string }) {
                     {fmtNum(q)} <span className="text-2xl">{unitFor(req.mealType, q)}</span>
                   </p>
                   <p className="mt-1 t-small text-on-dark-2">to {org.name}</p>
-                </div>
-                <div className="size-20 shrink-0 overflow-hidden rounded-2xl">
-                  <Art kind={ART_FOR_MEAL[req.mealType]} decorative />
                 </div>
               </div>
               <dl className="divide-y divide-line">

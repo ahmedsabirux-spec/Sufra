@@ -3,7 +3,7 @@ import { impactOf, progressOf } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
 import { fmtNum } from '../lib/format.ts'
 import { Avatar, Callout, Metric } from './ui.tsx'
-import { PackageCheck, CheckCircle2, Hourglass } from 'lucide-react'
+import { PackageCheck, CheckCircle2, Hourglass } from './icons.tsx'
 
 export function ImpactView({ scope }: { scope?: { donorId?: string; orgId?: string } }) {
   const { state } = useStore()
@@ -35,7 +35,7 @@ export function ImpactView({ scope }: { scope?: { donorId?: string; orgId?: stri
         <Metric tone="delivered" icon={<PackageCheck className="size-4" aria-hidden />} label="Meals delivered" value={i.mealsDelivered} hint="Confirmed with a handover code. Partial receipts count only what arrived." />
       </div>
 
-      <section aria-labelledby="funnel-h" className="rounded-[24px] border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="funnel-h" className="rounded-[14px] border border-line bg-surface p-5 sm:p-6">
         <h2 id="funnel-h" className="t-h3 text-evergreen">
           From pledge to plate
         </h2>
@@ -72,7 +72,7 @@ export function ImpactView({ scope }: { scope?: { donorId?: string; orgId?: stri
       </section>
 
       {byOrg.length > 0 && (
-        <section aria-labelledby="org-h" className="rounded-[24px] border border-line bg-surface p-5 sm:p-6">
+        <section aria-labelledby="org-h" className="rounded-[14px] border border-line bg-surface p-5 sm:p-6">
           <h2 id="org-h" className="t-h3 text-evergreen">
             By organization
           </h2>

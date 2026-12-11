@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, HandHeart, Building2, Bike, ShieldCheck, Clock } from 'lucide-react'
+import { ArrowRight, HandHeart, Building2, Bike, ShieldCheck, Clock } from '../components/icons.tsx'
 import { useStore } from '../lib/store.tsx'
 import { navigate } from '../lib/router.tsx'
 import type { Role } from '../lib/types.ts'
@@ -53,7 +53,7 @@ export default function Welcome({ query }: { query: URLSearchParams }) {
 
         {/* Visual column (desktop) / top (mobile intro) */}
         <div className={cx('relative lg:block', step === 'intro' ? 'block' : 'hidden')}>
-          <div className="aspect-[4/3] overflow-hidden rounded-[32px] shadow-[var(--shadow-2)] lg:aspect-[4/5]">
+          <div className="aspect-[4/3] overflow-hidden rounded-[14px] shadow-[var(--shadow-2)] lg:aspect-[4/5]">
             <Art kind={step === 'intro' ? SLIDES[slide][0] : role === 'organization' ? 'kitchen' : role === 'volunteer' ? 'volunteer' : 'table'} decorative />
           </div>
         </div>
@@ -104,7 +104,7 @@ export default function Welcome({ query }: { query: URLSearchParams }) {
                         setRole(r.role)
                         setStep('account')
                       }}
-                      className="flex min-h-20 w-full items-center gap-4 rounded-[22px] border-[1.5px] border-line bg-surface p-4 text-start transition-colors hover:border-green hover:bg-green-soft/40"
+                      className="flex min-h-20 w-full items-center gap-4 rounded-[14px] border-[1.5px] border-line bg-surface p-4 text-start transition-colors hover:border-green hover:bg-green-soft/40"
                     >
                       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-green-soft text-green" aria-hidden>
                         <r.icon className="size-6" />
@@ -131,7 +131,7 @@ export default function Welcome({ query }: { query: URLSearchParams }) {
               <ul className="mt-6 grid gap-2.5">
                 {accounts.map((a) => (
                   <li key={a.id}>
-                    <button onClick={() => pick(a.id, a.name)} className="flex min-h-18 w-full items-center gap-3.5 rounded-[20px] border-[1.5px] border-line bg-surface p-3.5 text-start hover:border-green hover:bg-green-soft/40">
+                    <button onClick={() => pick(a.id, a.name)} className="flex min-h-18 w-full items-center gap-3.5 rounded-[14px] border-[1.5px] border-line bg-surface p-3.5 text-start hover:border-green hover:bg-green-soft/40">
                       <Avatar name={a.name} tone={'tone' in a ? (a.tone as string) : '#9A4A22'} size={44} square={role === 'organization'} />
                       <span className="min-w-0 flex-1">
                         <span className="block t-title">{a.name}</span>
