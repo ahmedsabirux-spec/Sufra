@@ -13,7 +13,7 @@ Only confirmed meals count as impact.
 |---|---|
 | Website | `#/`: landing, explore, request pages, how it works (food safety), organizations, impact, for organizations, privacy and terms, design system |
 | App (installable PWA) | `#/app`: separate experiences for **donors**, **organizations**, **volunteers** and the **Sufra team** |
-| Docs | [`docs/AUDIT.md`](docs/AUDIT.md) (v1 audit, v1→v2 comparison, issue list) · [`docs/PRODUCT_AND_DESIGN.md`](docs/PRODUCT_AND_DESIGN.md) (personas, IA, states, directions, design system) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
+| Docs | [`docs/AUDIT.md`](docs/AUDIT.md) (v1 audit, v1→v2 comparison, issue list) · [`docs/PRODUCT_AND_DESIGN.md`](docs/PRODUCT_AND_DESIGN.md) (personas, IA, states, directions, design system) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) · [`docs/SUBMISSION.md`](docs/SUBMISSION.md) (form copy and checklist) |
 
 ## Try it (judges)
 
