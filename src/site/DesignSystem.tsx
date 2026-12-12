@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { HandHeart, Check, Send, Trash2, Plus, Inbox } from '../components/icons.tsx'
+import { HandHeart, Check, Send, Trash2, Plus, Inbox } from 'lucide-react'
 import { useStore } from '../lib/store.tsx'
 import { progressOf } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
 import { Art, type ArtKind } from '../art/MealArt.tsx'
 import { ContributionCard, IncomingCard, MealCard, OrgCard, RequestRow, TaskCard } from '../components/cards.tsx'
 import {
+  Badge,
   Button,
   Callout,
   ChoiceGroup,
@@ -25,32 +26,34 @@ import {
 import type { ContributionStatus } from '../lib/types.ts'
 
 const COLORS: [string, string, string, string][] = [
-  ['Ink', '#121417', 'Statements, body text, received marks', '16.9:1 on canvas'],
-  ['Slate', '#5E6875', 'Chatter, metadata, captions', '5.2:1 on canvas'],
-  ['Green', '#146C43', 'Only what is still needed and what you can do next', '5.9:1 on canvas · white on it 6.4:1'],
-  ['Canvas', '#F3F5F7', 'Page background', '—'],
-  ['Surface', '#FFFFFF', 'Cards and panels', '—'],
-  ['Sunken', '#E7EBEF', 'Tracks, chips, quiet tiles', '—'],
-  ['Line', '#DDE2E7', 'Hairlines and card edges', '—'],
-  ['Ink 2', '#3B424B', 'Secondary reading text', '9.3:1 on canvas'],
-  ['Warning', '#8A4B00', 'Food-safety warnings, pending verification', '5.8:1 on its tint'],
-  ['Danger', '#A3271B', 'Declined, not received, destructive', '6.1:1 on its tint'],
-  ['Info', '#2F4F78', 'Questions, information', '7.0:1 on its tint'],
+  ['Evergreen', '#153B33', 'Structure, app chrome, inverse bands', '11.1:1 with cream text'],
+  ['Primary green', '#1F5D4E', 'Primary buttons, links, selected states', '6.9:1 on canvas'],
+  ['Amber', '#E8A94A', 'Giving actions, highlights (ink text only)', '7.0:1 with ink text'],
+  ['Clay', '#9A4A22', 'Food warmth, eyebrows, urgency', '5.6:1 on canvas'],
+  ['Canvas', '#F7F3E8', 'Page background', '—'],
+  ['Surface', '#FFFDF8', 'Cards and panels', '—'],
+  ['Sunken', '#EFE8D6', 'Tracks, chips, inactive tabs', '—'],
+  ['Ink', '#252B28', 'Primary text', '13.0:1 on canvas'],
+  ['Ink 2', '#4D5651', 'Secondary text', '6.9:1 on canvas'],
+  ['Ink 3', '#5E6762', 'Metadata, captions', '5.3:1 on canvas'],
+  ['Success', '#1E6B45', 'Received, verified actions', '5.5:1 on its tint'],
+  ['Warning', '#8F4F00', 'Food-safety warnings, pending verification', '5.7:1 on its tint'],
+  ['Danger', '#A23B2A', 'Declined, not received, destructive', '5.6:1 on its tint'],
+  ['Info', '#2B4C7E', 'Questions, information', '7.4:1 on its tint'],
 ]
 
 const TYPE: [string, string, string][] = [
-  ['t-display', 'Goodness is better when shared.', 'Schibsted Grotesk 640 · 46–109px · −0.045em'],
-  ['t-hero', 'Hero — website section', 'Schibsted Grotesk 640 · 34–58px'],
-  ['t-h1', 'H1 — page title', 'Schibsted Grotesk 660 · 28–40px'],
-  ['t-h2', 'H2 — section heading', 'Schibsted Grotesk 650 · 22–28px'],
-  ['t-h3', 'H3 — card title', 'Schibsted Grotesk 640 · 19px'],
-  ['t-title', 'Title — list item / UI title', 'Schibsted Grotesk 620 · 17px'],
-  ['t-body', 'Body — reading text at 16px', 'Schibsted Grotesk 400 · 16px · 1.55'],
-  ['t-small', 'Small — supporting copy', 'Schibsted Grotesk 400 · 14.4px'],
-  ['t-label', 'Label — form labels, buttons', 'Schibsted Grotesk 600 · 14px'],
-  ['t-chatter', 'Can anyone do 20 more boxes?? fwd', 'Italic 400 · 14.4px · slate — activity, notifications'],
-  ['t-meta', 'Meta — dates, areas, timestamps', 'Schibsted Grotesk 400 · 13px · slate'],
-  ['t-caption', 'Caption — footnotes, legends', 'Schibsted Grotesk 400 · 12.5px · slate'],
+  ['t-display', 'Display — website hero', 'Fraunces 500 · 44–96px · SOFT 100'],
+  ['t-hero', 'Hero — website section', 'Fraunces 500 · 36–64px'],
+  ['t-h1', 'H1 — page title', 'Fraunces 600 · 28–40px'],
+  ['t-h2', 'H2 — section heading', 'Fraunces 600 · 22–28px'],
+  ['t-h3', 'H3 — card title', 'Fraunces 600 · 20px'],
+  ['t-title', 'Title — list item / UI title', 'Inter 600 · 17px'],
+  ['t-body', 'Body — reading text at 16px with 1.6 line height', 'Inter 400 · 16px'],
+  ['t-small', 'Small — supporting copy', 'Inter 400 · 14px'],
+  ['t-label', 'Label — form labels, buttons', 'Inter 600 · 14px'],
+  ['t-meta', 'Meta — dates, areas, timestamps', 'Inter 400 · 13px · ink-3'],
+  ['t-caption', 'Caption — footnotes, legends', 'Inter 400 · 12px · ink-3'],
 ]
 
 export default function DesignSystem() {
@@ -67,30 +70,22 @@ export default function DesignSystem() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 lg:py-14">
       <p className="t-eyebrow">Design system</p>
-      <h1 className="mt-2 t-hero text-evergreen">Chatter into one calm statement</h1>
+      <h1 className="mt-2 t-hero text-evergreen">Shared Table</h1>
       <p className="mt-4 max-w-2xl t-lead text-ink-2">
-        Iftar offers arrive today as scattered, repeated messages. Sufra turns them into one legible statement of need. Small italic slate text holds the noise; large upright type holds the decision; green marks only what is still needed and what you can do. Type, flat colour, hairlines and whitespace only. Every component on this page is the live one used in the product.
+        Sufra’s visual language: a request is a table being set, and donors fill its plates. Editorial and warm on the website, calm and dense in the app. Every component on this page is the live one used in the product.
       </p>
 
       <Section id="direction" title="Direction">
-        <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
-          <div className="rounded-[14px] border border-line bg-surface p-5">
-            <ul className="space-y-1">
-              {['150 iftar meals needed tomorrow at G-9 Markaz', 'who is bringing water', 'Can anyone do 20 more boxes?? fwd'].map((l, i) => (
-                <li key={i} className="t-chatter" style={{ paddingInlineStart: `${[0, 6, 2][i]}ch` }}>{l}</li>
-              ))}
-            </ul>
-            <p className="mt-6 t-statement">70 still needed.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-[24px] border-2 border-green bg-surface p-5">
+            <Badge tone="green" icon={<Check aria-hidden />}>Chosen</Badge>
+            <h3 className="mt-2 t-h3 text-evergreen">A · Shared Table</h3>
+            <p className="mt-1 t-small text-ink-2">Editorial serif, food-first imagery, the plate-table metaphor, cream canvas with evergreen bands. Strongest on brand relevance, trust and readability for long forms.</p>
           </div>
-          <div className="rounded-[14px] border border-line bg-surface p-5">
-            <h3 className="t-h3">Rules that do not move</h3>
-            <ul className="mt-2 space-y-1.5 t-small text-ink-2">
-              <li>Disorder above, order below.</li>
-              <li>Chatter is always small, italic and slate.</li>
-              <li>Green only for the remaining need and the next action.</li>
-              <li>No illustration, icon family or SVG — type carries meaning.</li>
-              <li>Urdu is set in Gulzar Nastaliq and is never italic.</li>
-            </ul>
+          <div className="rounded-[24px] border border-line bg-surface p-5">
+            <Badge>Explored</Badge>
+            <h3 className="mt-2 t-h3 text-evergreen">B · Community in Motion</h3>
+            <p className="mt-1 t-small text-ink-2">Geometric grotesk, dark fields, kinetic dot-grids and a live activity feed. Energetic but closer to fintech; the public feed exposed donor activity. We kept its plate grid as a data visual and its number-led rows for coordinator screens.</p>
           </div>
         </div>
       </Section>
@@ -98,7 +93,7 @@ export default function DesignSystem() {
       <Section id="color" title="Colour">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {COLORS.map(([n, hex, use, ratio]) => (
-            <li key={n} className="overflow-hidden rounded-[12px] border border-line bg-surface">
+            <li key={n} className="overflow-hidden rounded-2xl border border-line bg-surface">
               <span className="block h-16" style={{ background: hex }} />
               <div className="p-3">
                 <p className="t-label">
@@ -110,11 +105,11 @@ export default function DesignSystem() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 t-small text-ink-2">Status is never colour alone: every pill carries a word. Directional and confirming marks (→ ✓ × + −) are typed glyphs, not icons.</p>
+        <p className="mt-3 t-small text-ink-2">Status is never colour alone: every pill pairs a colour with an icon and a word. Amber never carries white text (2.1:1).</p>
       </Section>
 
       <Section id="type" title="Typography">
-        <div className="divide-y divide-line rounded-[14px] border border-line bg-surface">
+        <div className="divide-y divide-line rounded-[24px] border border-line bg-surface">
           {TYPE.map(([cls, sample, spec]) => (
             <div key={cls} className="grid gap-1 p-4 md:grid-cols-[1fr_260px] md:items-baseline">
               <p className={`${cls} ${cls.startsWith('t-h') || cls === 't-display' || cls === 't-hero' ? 'text-evergreen' : ''}`}>{sample}</p>
@@ -125,12 +120,12 @@ export default function DesignSystem() {
           ))}
           <div className="grid gap-1 p-4 md:grid-cols-[1fr_260px] md:items-baseline">
             <p className="t-metric text-5xl text-evergreen">1,240</p>
-            <p className="font-mono text-xs text-ink-3">.t-metric · Schibsted Grotesk 700 · tabular lining numerals</p>
+            <p className="font-mono text-xs text-ink-3">.t-metric · Fraunces 600 · tabular lining numerals</p>
           </div>
           <div className="grid gap-1 p-4 md:grid-cols-[1fr_260px] md:items-baseline" lang="ur" dir="rtl">
-            <p className="font-urdu text-3xl leading-[2.1] text-evergreen">نیکی بانٹنے سے بڑھتی ہے</p>
+            <p className="font-urdu text-3xl leading-[2.1] text-evergreen">ہر دسترخوان مل کر سجتا ہے</p>
             <p className="font-mono text-xs text-ink-3" dir="ltr">
-              Urdu · Gulzar (Nastaliq) · line-height 2.1 · RTL
+              Urdu · Noto Nastaliq Urdu · line-height 2.1 · RTL
             </p>
           </div>
         </div>
@@ -138,7 +133,7 @@ export default function DesignSystem() {
 
       <Section id="tokens" title="Spacing, radius, elevation">
         <div className="grid gap-4 lg:grid-cols-3">
-          <div className="rounded-[14px] border border-line bg-surface p-5">
+          <div className="rounded-[24px] border border-line bg-surface p-5">
             <p className="t-label">Spacing (4px base)</p>
             <div className="mt-3 space-y-2">
               {[4, 8, 12, 16, 24, 32, 48, 64].map((s) => (
@@ -149,7 +144,7 @@ export default function DesignSystem() {
               ))}
             </div>
           </div>
-          <div className="rounded-[14px] border border-line bg-surface p-5">
+          <div className="rounded-[24px] border border-line bg-surface p-5">
             <p className="t-label">Radius</p>
             <div className="mt-3 flex flex-wrap gap-3">
               {[8, 12, 16, 22, 28, 999].map((r) => (
@@ -160,7 +155,7 @@ export default function DesignSystem() {
             </div>
             <p className="mt-3 t-caption">Inputs 12 · list items 16 · cards 22 · panels 24–28 · buttons and chips pill.</p>
           </div>
-          <div className="rounded-[14px] border border-line bg-surface p-5">
+          <div className="rounded-[24px] border border-line bg-surface p-5">
             <p className="t-label">Elevation</p>
             <div className="mt-3 grid grid-cols-3 gap-3">
               {['--shadow-1', '--shadow-2', '--shadow-3'].map((s, i) => (
@@ -221,11 +216,11 @@ export default function DesignSystem() {
           <RequestPill p={{ status: 'fulfilled', urgent: false }} />
         </div>
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-[14px] border border-line bg-surface p-5">
+          <div className="rounded-[24px] border border-line bg-surface p-5">
             <p className="mb-3 t-label">Meal meter (with text legend + aria description)</p>
             <MealMeter p={p} />
           </div>
-          <div className="rounded-[14px] border border-line bg-surface p-5">
+          <div className="rounded-[24px] border border-line bg-surface p-5">
             <p className="mb-3 t-label">Plate table — signature visual</p>
             <PlateTable p={p} />
           </div>
@@ -297,7 +292,7 @@ export default function DesignSystem() {
         </p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {(['box', 'dates', 'deg', 'fruit', 'kitchen', 'volunteer', 'handover', 'table'] as ArtKind[]).map((k) => (
-            <figure key={k} className="overflow-hidden rounded-[14px] border border-line bg-surface">
+            <figure key={k} className="overflow-hidden rounded-[22px] border border-line bg-surface">
               <div className="aspect-[4/3]">
                 <Art kind={k} />
               </div>

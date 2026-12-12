@@ -1,4 +1,4 @@
-import { ArrowRight, HandHeart } from '../components/icons.tsx'
+import { ArrowRight, BadgeCheck, HandHeart, ShieldCheck, Users } from 'lucide-react'
 import { useStore } from '../lib/store.tsx'
 import { impactOf, progressOf } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -8,16 +8,6 @@ import { useT } from '../lib/i18n.ts'
 import { Art, ART_FOR_MEAL, type ArtKind } from '../art/MealArt.tsx'
 import { MealCard, OrgCard } from '../components/cards.tsx'
 import { Badge, LinkButton, PlateTable } from '../components/ui.tsx'
-
-const CHATTER: [string, number][] = [
-  ['150 iftar meals needed tomorrow at G-9 Markaz, Islamabad.', 0],
-  ['Handover 4:30–5:45 PM, before maghrib.', 6],
-  ['80 pledged · 70 still needed', 2],
-  ['Can anyone do 20 more boxes?? fwd', 9],
-  ['150 iftar meals needed tomorrow at G-9 Markaz, Islamabad.', 4],
-  ['who is bringing water', 1],
-  ['is this still needed?', 12],
-]
 
 export function useOpenNeeds() {
   const { state } = useStore()
@@ -40,63 +30,73 @@ export default function Landing() {
 
   return (
     <>
-      {/* ---------------------------------------------------------------- Hero: chatter resolves into one statement */}
+      {/* ---------------------------------------------------------------- Hero */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto max-w-[1240px] px-5 pt-10 pb-16 sm:px-8 lg:pt-14 lg:pb-24">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
-            <figure aria-labelledby="chatter-cap" className="animate-fade">
-              <figcaption id="chatter-cap" className="t-caption not-italic">Sample messages — how iftar offers arrive today</figcaption>
-              <ul className="mt-3 space-y-1.5">
-                {CHATTER.map(([line, indent], i) => (
-                  <li key={i} className="t-chatter" style={{ paddingInlineStart: `${indent}ch` }}>
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </figure>
+        <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-[1.02fr_1fr] lg:gap-14 lg:pt-16 lg:pb-24">
+          <div className="animate-rise">
+            <p className="t-eyebrow">Ramadan iftar, coordinated</p>
+            <h1 className="mt-3 t-display text-evergreen">
+              {t('Every table is set')}{' '}
+              <em className="text-clay" style={{ fontVariationSettings: '"SOFT" 100, "WONK" 1' }}>
+                {t('together')}
+                {lang === 'en' && '.'}
+              </em>
+            </h1>
+            <p className="mt-6 max-w-xl t-lead text-ink-2">
+              {lang === 'ur'
+                ? t('heroLead')
+                : 'Masjids and community kitchens post the iftar meals they need. You bring part of it — ten boxes or a hundred — and we show you when it reaches the table.'}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <LinkButton href={href('/explore')} variant="give" size="lg">
+                {t('Contribute meals')} <ArrowRight className="size-5 rtl:rotate-180" aria-hidden />
+              </LinkButton>
+              <LinkButton href={href('/for-organizations')} variant="secondary" size="lg">
+                {t('For organizations')}
+              </LinkButton>
+            </div>
+            <ul className="mt-9 grid gap-3 t-small text-ink-2 sm:grid-cols-3">
+              {[
+                [BadgeCheck, 'Verified organizations only'],
+                [Users, 'Give part of a need'],
+                [ShieldCheck, 'Counted only when received'],
+              ].map(([Icon, label]) => (
+                <li key={label as string} className="flex items-center gap-2">
+                  <Icon className="size-5 shrink-0 text-green" aria-hidden />
+                  {label as string}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="relative">
+            <div className="aspect-[5/4] overflow-hidden rounded-[36px] shadow-[var(--shadow-2)] ring-1 ring-black/5">
+              <Art kind="box" alt="Illustration: an open iftar box with biryani, dates and a water bottle" />
+            </div>
             {feature && (
-              <a href={href(`/r/${feature.r.id}`)} className="group block rounded-[14px] border border-line bg-surface p-5 transition-colors hover:border-ink sm:p-6">
-                <p className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge tone="green">Live need · sample</Badge>
-                  <span className="t-caption">
-                    {fmtDate(feature.r.date, today, { short: true })}, {fmtWindow(feature.r.windowStart, feature.r.windowEnd)}
-                  </span>
-                </p>
-                <p className="mt-3 t-h3 group-hover:underline">{feature.r.title}</p>
+              <a
+                href={href(`/r/${feature.r.id}`)}
+                className="group relative mx-3 -mt-24 block rounded-[26px] bg-surface/95 p-4 shadow-[var(--shadow-2)] ring-1 ring-line backdrop-blur sm:absolute sm:-bottom-10 sm:-start-8 sm:mx-0 sm:mt-0 sm:w-[360px] sm:p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Badge tone="clay">Live need · sample</Badge>
+                  <span className="t-caption">{fmtDate(feature.r.date, today, { short: true })}, {fmtWindow(feature.r.windowStart, feature.r.windowEnd)}</span>
+                </div>
+                <p className="mt-2 t-title text-evergreen group-hover:underline">{feature.r.title}</p>
                 <p className="t-meta">{state.organizations.find((o) => o.id === feature.r.orgId)!.name}</p>
-                <div className="mt-4">
+                <div className="mt-3">
                   <PlateTable p={feature.p} compact />
                 </div>
-                <p className="mt-3 flex items-baseline gap-2">
-                  <span className="t-metric text-4xl text-green">{fmtNum(feature.p.remaining)}</span>
-                  <span className="t-small text-ink-2">of {fmtNum(feature.p.needed)} still needed</span>
+                <p className="mt-3 flex items-baseline justify-between">
+                  <span className="t-small text-ink-2">Still needed</span>
+                  <span>
+                    <span className="t-metric text-3xl text-evergreen">{fmtNum(feature.p.remaining)}</span>
+                    <span className="t-small text-ink-3"> / {fmtNum(feature.p.needed)}</span>
+                  </span>
                 </p>
               </a>
             )}
           </div>
-
-          <div className="mt-14 grid gap-8 lg:mt-20 lg:grid-cols-[7fr_3fr] lg:items-end">
-            <h1 className="t-display animate-rise">{lang === 'ur' ? t('Goodness is better when shared.') : 'Goodness is better when shared.'}</h1>
-            <div className="lg:pb-2">
-              <p className="t-need text-[1.35rem]">{fmtNum(needed)} meals still needed</p>
-              <p className="mt-2 t-small text-ink-2">
-                {lang === 'ur' ? t('heroLead') : 'Verified masjids and kitchens post what they need. Give ten meals or a hundred. A meal counts only when it reaches the table.'}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2.5">
-                <LinkButton href={href('/explore')} variant="give" size="lg">
-                  {t('Contribute meals')} <ArrowRight className="size-5 rtl:rotate-180" aria-hidden />
-                </LinkButton>
-                <LinkButton href={href('/for-organizations')} variant="secondary" size="lg">
-                  {t('For organizations')}
-                </LinkButton>
-              </div>
-            </div>
-          </div>
-          <ul className="mt-12 grid gap-x-8 gap-y-2 border-t border-line pt-5 t-small text-ink-2 sm:grid-cols-3">
-            {['Verified organizations only', 'Give part of a need', 'Counted only when received'].map((label) => (
-              <li key={label}>{label}</li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -143,10 +143,10 @@ export default function Landing() {
       <section aria-labelledby="impact-h" className="on-dark bg-evergreen text-on-dark">
         <div className="mx-auto grid max-w-[1240px] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:py-24">
           <div>
-            <p className="t-eyebrow !text-on-dark-2">Impact you can check</p>
+            <p className="t-eyebrow !text-amber">Impact you can check</p>
             <h2 id="impact-h" className="mt-2 t-hero">Pledged isn’t delivered. We count both, separately.</h2>
             <p className="mt-5 max-w-md t-lead text-on-dark-2">A meal only counts as delivered when the receiving organization enters the donor’s handover code. Partial deliveries count only what arrived.</p>
-            <a href={href('/impact')} className="mt-6 inline-flex min-h-11 items-center gap-1.5 font-semibold text-[#7fd1a6] hover:underline">
+            <a href={href('/impact')} className="mt-6 inline-flex min-h-11 items-center gap-1.5 font-semibold text-amber hover:underline">
               How we count <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
             </a>
           </div>
@@ -157,7 +157,7 @@ export default function Landing() {
                 ['Accepted', impact.mealsAccepted, 'Agreed by an organization, handover arranged'],
                 ['Delivered', impact.mealsDelivered, 'Confirmed received with a handover code'],
               ].map(([l, v, d], i) => (
-                <div key={l as string} className={`rounded-[14px] p-5 ${i === 2 ? 'bg-[#e3efe8] text-ink' : 'bg-white/7 ring-1 ring-white/10'}`}>
+                <div key={l as string} className={`rounded-3xl p-5 ${i === 2 ? 'bg-amber text-ink' : 'bg-white/7 ring-1 ring-white/10'}`}>
                   <dt className="t-label">{l as string}</dt>
                   <dd className="mt-2 t-metric text-5xl">{fmtNum(v as number)}</dd>
                   <dd className={`mt-2 t-small ${i === 2 ? 'text-ink/80' : 'text-on-dark-2'}`}>{d as string}</dd>
@@ -194,7 +194,7 @@ export default function Landing() {
 
       {/* ---------------------------------------------------------------- Final CTA */}
       <section className="px-5 pb-16 sm:px-8 lg:pb-24">
-        <div className="mx-auto grid max-w-[1240px] items-center gap-8 overflow-hidden rounded-[18px] bg-surface border border-line p-6 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:p-14">
+        <div className="mx-auto grid max-w-[1240px] items-center gap-8 overflow-hidden rounded-[40px] bg-clay-soft p-6 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:p-14">
           <div>
             <h2 className="t-hero text-evergreen">Your contribution can help complete a table.</h2>
             <p className="mt-4 max-w-lg t-lead text-ink-2">Pick a verified need near you and give what you can manage. Even 10 meals fills part of an iftar.</p>
@@ -207,7 +207,7 @@ export default function Landing() {
               </LinkButton>
             </div>
           </div>
-          <div className="aspect-[4/3] overflow-hidden rounded-[14px]">
+          <div className="aspect-[4/3] overflow-hidden rounded-[28px]">
             <Art kind="table" />
           </div>
         </div>
@@ -225,13 +225,14 @@ export function HowSteps() {
   ]
   return (
     <ol className="relative mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      <span className="runner absolute inset-x-[12%] top-[86px] hidden h-1.5 rounded-full opacity-60 lg:block" aria-hidden />
       {steps.map(([art, title, body], i) => (
         <li key={title} className="relative">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] ring-1 ring-line">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[26px] ring-1 ring-line">
             <Art kind={art} decorative />
+            <span className="absolute start-3 top-3 grid size-10 place-items-center rounded-full bg-evergreen t-metric text-lg text-on-dark ring-4 ring-surface">{i + 1}</span>
           </div>
-          <p className="mt-4 t-metric text-2xl text-ink-3">0{i + 1}</p>
-          <h3 className="mt-1 t-h3 text-evergreen">{title}</h3>
+          <h3 className="mt-4 t-h3 text-evergreen">{title}</h3>
           <p className="mt-1.5 t-small text-ink-2">{body}</p>
         </li>
       ))}

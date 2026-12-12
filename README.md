@@ -79,7 +79,7 @@ npm run build    # static site + PWA in dist/
 
 ## Stack
 
-Vite, React 18, TypeScript and Tailwind CSS v4, with self-hosted OFL fonts (Schibsted Grotesk, Gulzar). No icon library. No runtime backend.
+Vite, React 18, TypeScript, Tailwind CSS v4, lucide-react and self-hosted Fontsource fonts (Fraunces, Inter, Noto Nastaliq Urdu). No runtime backend.
 
 | Path | What |
 |---|---|

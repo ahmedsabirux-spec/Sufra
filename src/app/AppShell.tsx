@@ -16,7 +16,7 @@ import {
   ArrowLeft,
   Globe,
   FlaskConical,
-} from '../components/icons.tsx'
+} from 'lucide-react'
 import { useStore, useSession } from '../lib/store.tsx'
 import { href, navigate } from '../lib/router.tsx'
 import { useT } from '../lib/i18n.ts'
@@ -93,16 +93,16 @@ export function AppShell({ section, children }: { section: string; children: Rea
         Skip to content
       </a>
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-e border-line bg-surface text-ink lg:flex">
+      <aside className="on-dark sticky top-0 hidden h-dvh flex-col bg-evergreen text-on-dark lg:flex">
         <div className="px-6 pt-6 pb-4">
-          <Logo to={session ? HOME_FOR[session.role] : '/'} />
+          <Logo onDark to={session ? HOME_FOR[session.role] : '/'} />
         </div>
         {session && (
-          <a href={href('/app/profile')} className="mx-4 flex items-center gap-3 rounded-[12px] bg-canvas p-3 ring-1 ring-line hover:ring-ink">
+          <a href={href('/app/profile')} className="mx-4 flex items-center gap-3 rounded-2xl bg-white/7 p-3 ring-1 ring-white/10 hover:bg-white/12">
             <Avatar name={name} tone={org?.tone ?? '#9A4A22'} size={40} square={!!org} />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{name}</span>
-              <span className="block t-caption">{ROLE_LABEL[session.role]}{org ? ` · ${org.verification === 'verified' ? 'Verified' : org.verification === 'pending' ? 'Verification pending' : 'Verification declined'}` : ''}</span>
+              <span className="block t-caption !text-on-dark-2">{ROLE_LABEL[session.role]}{org ? ` · ${org.verification === 'verified' ? 'Verified' : org.verification === 'pending' ? 'Verification pending' : 'Verification declined'}` : ''}</span>
             </span>
           </a>
         )}
@@ -114,27 +114,27 @@ export function AppShell({ section, children }: { section: string; children: Rea
                   href={href(tab.to)}
                   aria-current={active(tab) ? 'page' : undefined}
                   className={cx(
-                    'flex min-h-11 items-center gap-3 rounded-[10px] px-4 text-[15px] font-medium transition-colors',
-                    active(tab) ? 'bg-ink text-on-dark' : 'text-ink-2 hover:bg-canvas hover:text-ink',
+                    'flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[15px] font-medium transition-colors',
+                    active(tab) ? 'bg-canvas text-evergreen' : 'text-on-dark-2 hover:bg-white/8 hover:text-on-dark',
                   )}
                 >
                   <tab.icon className="size-5" aria-hidden />
                   <span className="flex-1">{t(tab.label)}</span>
-                  {!!tab.badge && <span className={cx('grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold', active(tab) ? 'bg-on-dark text-ink' : 'bg-green text-white')}>{tab.badge}<span className="sr-only"> need attention</span></span>}
+                  {!!tab.badge && <span className={cx('grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold', active(tab) ? 'bg-amber text-ink' : 'bg-amber text-ink')}>{tab.badge}<span className="sr-only"> need attention</span></span>}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
         <div className="space-y-2 p-4">
-          <div className="flex items-center gap-2 rounded-[10px] bg-canvas px-3 py-2.5 t-caption">
+          <div className="flex items-center gap-2 rounded-2xl bg-white/6 px-3 py-2.5 t-caption !text-on-dark-2">
             <FlaskConical className="size-4 shrink-0 text-amber" aria-hidden /> Demo environment · sample data
           </div>
           <div className="flex items-center justify-between gap-2">
-            <a href={href('/')} className="inline-flex min-h-10 items-center gap-2 rounded-[8px] px-3 text-sm text-ink-2 hover:bg-canvas hover:text-ink">
+            <a href={href('/')} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm text-on-dark-2 hover:bg-white/8 hover:text-on-dark">
               <Globe className="size-4" aria-hidden /> Website
             </a>
-            <button onClick={() => setLang(lang === 'en' ? 'ur' : 'en')} className="min-h-10 rounded-[8px] px-3 text-sm font-semibold text-ink-2 hover:bg-canvas" lang={lang === 'en' ? 'ur' : 'en'}>
+            <button onClick={() => setLang(lang === 'en' ? 'ur' : 'en')} className="min-h-10 rounded-full px-3 text-sm font-semibold text-on-dark-2 hover:bg-white/8" lang={lang === 'en' ? 'ur' : 'en'}>
               {lang === 'en' ? 'اردو' : 'English'}
             </button>
           </div>
@@ -154,11 +154,11 @@ export function AppShell({ section, children }: { section: string; children: Rea
           <ul className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0,1fr))` }}>
             {tabs.map((tab) => (
               <li key={tab.to}>
-                <a href={href(tab.to)} aria-current={active(tab) ? 'page' : undefined} className={cx('relative flex h-[60px] flex-col items-center justify-center gap-1 text-[12.5px] font-semibold', active(tab) ? 'text-ink after:absolute after:inset-x-[22%] after:top-0 after:h-[3px] after:rounded-b-[2px] after:bg-green' : 'text-ink-3')}>
-                  <span className={cx('relative grid h-0 w-14 place-items-center')}>
+                <a href={href(tab.to)} aria-current={active(tab) ? 'page' : undefined} className={cx('relative flex h-[68px] flex-col items-center justify-center gap-1 text-[11.5px] font-semibold', active(tab) ? 'text-evergreen' : 'text-ink-3')}>
+                  <span className={cx('relative grid h-8 w-14 place-items-center rounded-full transition-colors', active(tab) && 'bg-green-soft')}>
                     <tab.icon className="size-[22px]" aria-hidden strokeWidth={active(tab) ? 2.3 : 1.9} />
                     {!!tab.badge && (
-                      <span className="absolute -top-4 end-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-green px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+                      <span className="absolute -top-1 end-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-clay px-1 text-[10px] font-bold text-white ring-2 ring-surface">
                         {tab.badge}
                         <span className="sr-only"> need attention</span>
                       </span>

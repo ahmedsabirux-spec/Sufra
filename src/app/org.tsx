@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Inbox, KeyRound, Timer, Bike, BarChart3, Eye, Pencil, XCircle, Lock, Ban, ShieldAlert, CircleDashed } from '../components/icons.tsx'
+import { Plus, Inbox, KeyRound, Timer, Bike, BarChart3, Eye, Pencil, XCircle, Lock, Ban, ShieldAlert, CircleDashed } from 'lucide-react'
 import { useMutation, useStore, useSession } from '../lib/store.tsx'
 import { cancelRequest, closeRequest, contributionsFor, progressOf, taskAct } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -80,7 +80,7 @@ export function OrgOverview() {
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
           {queue.map((q) => (
-            <a key={q.title} href={href(q.to)} className={cx('group flex items-center gap-4 rounded-[14px] border p-4 transition-colors', q.count ? 'border-line bg-surface hover:border-green/50' : 'border-dashed border-line bg-transparent')}>
+            <a key={q.title} href={href(q.to)} className={cx('group flex items-center gap-4 rounded-[22px] border p-4 transition-colors', q.count ? 'border-line bg-surface hover:border-green/50' : 'border-dashed border-line bg-transparent')}>
               <span className={cx('grid size-12 shrink-0 place-items-center rounded-2xl', q.count ? q.tone : 'bg-sunken text-ink-3')} aria-hidden>
                 <q.icon className="size-6" />
               </span>
@@ -301,7 +301,7 @@ export function RequestManage({ id }: { id: string }) {
           )}
         </div>
         <aside className="space-y-4">
-          <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
+          <div className="overflow-hidden rounded-[24px] border border-line bg-surface">
             <div className="aspect-[16/7]">
               <Art kind={ART_FOR_MEAL[req.mealType]} decorative />
             </div>
@@ -321,7 +321,7 @@ export function RequestManage({ id }: { id: string }) {
               </div>
             </div>
           </div>
-          <div className="rounded-[14px] border border-line bg-surface p-5 t-small">
+          <div className="rounded-[24px] border border-line bg-surface p-5 t-small">
             <p className="t-label">Requirements</p>
             <p className="mt-1 text-ink-2">{[...req.dietary, ...req.packaging].join(' · ')}</p>
             <p className="mt-3 flex items-center gap-1.5 t-label">

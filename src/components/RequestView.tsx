@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, HandHeart, Lock, MapPin, Truck, Utensils, Package, ShieldCheck, Settings2 } from './icons.tsx'
+import { CalendarDays, Clock, HandHeart, Lock, MapPin, Truck, Utensils, Package, ShieldCheck, Settings2 } from 'lucide-react'
 import { useStore } from '../lib/store.tsx'
 import { canSeeCoordination, contributionsFor, isPublic, progressOf } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -58,12 +58,12 @@ export function RequestView({ id, base }: { id: string; base: '' | '/app' }) {
 
   return (
     <div className="pb-28 lg:pb-0">
-      <div className="mb-3 flex flex-wrap gap-2">
-        <RequestPill p={p} />
-        {req.isDemo && <Badge tone="outline">Sample request</Badge>}
-      </div>
-      <div className="relative aspect-[16/9] overflow-hidden rounded-[14px] border border-line sm:aspect-[21/7]">
-        <Art kind={ART_FOR_MEAL[req.mealType]} alt={`Typeset plate for the requested meal type: ${req.mealType}`} />
+      <div className="relative aspect-[16/9] overflow-hidden rounded-[28px] sm:aspect-[21/8]">
+        <Art kind={ART_FOR_MEAL[req.mealType]} alt={`Illustration of the requested meal type: ${req.mealType}`} />
+        <div className="absolute start-4 top-4 flex flex-wrap gap-2">
+          <RequestPill p={p} />
+          {req.isDemo && <Badge tone="outline" className="bg-surface/90">Sample request</Badge>}
+        </div>
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -92,7 +92,7 @@ export function RequestView({ id, base }: { id: string; base: '' | '/app' }) {
             <Numbers p={p} unit={unit} />
           </section>
 
-          <section aria-labelledby="need-h" className="rounded-[14px] border border-line bg-surface p-5 sm:p-6">
+          <section aria-labelledby="need-h" className="rounded-[24px] border border-line bg-surface p-5 sm:p-6">
             <h2 id="need-h" className="t-h2 text-evergreen">
               What’s needed
             </h2>
@@ -129,7 +129,7 @@ export function RequestView({ id, base }: { id: string; base: '' | '/app' }) {
             {req.notes && <p className="mt-5 border-t border-line pt-5 t-body text-ink-2">{req.notes}</p>}
           </section>
 
-          <section aria-labelledby="coord-h" className={cx('rounded-[14px] p-5 sm:p-6', showCoord ? 'bg-green-soft' : 'border border-dashed border-line-strong')}>
+          <section aria-labelledby="coord-h" className={cx('rounded-[24px] p-5 sm:p-6', showCoord ? 'bg-green-soft' : 'border border-dashed border-line-strong')}>
             <h2 id="coord-h" className="flex items-center gap-2 t-h3 text-evergreen">
               <Lock className="size-5" aria-hidden /> Handover instructions
             </h2>
@@ -190,7 +190,7 @@ export function RequestView({ id, base }: { id: string; base: '' | '/app' }) {
 
 function Numbers({ p, unit }: { p: ReturnType<typeof progressOf>; unit: string }) {
   return (
-    <div className="rounded-[14px] border border-line bg-surface p-5">
+    <div className="rounded-[24px] border border-line bg-surface p-5">
       <div className="grid grid-cols-3 gap-2 text-center">
         {[
           ['Needed', p.needed, 'text-ink'],
@@ -213,9 +213,12 @@ function Numbers({ p, unit }: { p: ReturnType<typeof progressOf>; unit: string }
   )
 }
 
-function Info({ k, v }: { icon?: React.ReactNode; k: string; v: string }) {
+function Info({ icon, k, v }: { icon: React.ReactNode; k: string; v: string }) {
   return (
     <li className="flex gap-3">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green [&>svg]:size-5" aria-hidden>
+        {icon}
+      </span>
       <div>
         <p className="t-meta">{k}</p>
         <p className="t-title">{v}</p>

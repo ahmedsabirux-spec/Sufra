@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Compass, HandHeart, Sparkles } from '../components/icons.tsx'
+import { ArrowRight, Compass, HandHeart, Sparkles } from 'lucide-react'
 import { useStore, useSession } from '../lib/store.tsx'
 import { impactOf, progressOf } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -38,13 +38,15 @@ export function DonorHome() {
   return (
     <AppPage title={`Assalamu alaikum, ${first}`} subtitle={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} wide>
       <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="relative overflow-hidden rounded-[14px] border border-line bg-surface p-6">
-          <p className="t-eyebrow">Open needs right now</p>
-          <p className="mt-1 t-metric text-6xl text-green">{fmtNum(needs.reduce((n, x) => n + x.p.remaining, 0))}</p>
-          <p className="mt-1 t-small text-ink-2">meals across {needs.length} verified requests · {needs.filter((x) => x.p.urgent).length} urgent</p>
+        <div className="on-dark relative overflow-hidden rounded-[28px] bg-evergreen p-6 text-on-dark">
+          <p className="t-label text-on-dark-2">Open needs right now</p>
+          <p className="mt-1 t-metric text-5xl">{fmtNum(needs.reduce((n, x) => n + x.p.remaining, 0))}</p>
+          <p className="mt-1 t-small text-on-dark-2">meals across {needs.length} verified requests · {needs.filter((x) => x.p.urgent).length} urgent</p>
           <LinkButton href={href('/app/explore')} variant="give" className="mt-5">
             <HandHeart className="size-4.5" aria-hidden /> Contribute meals
           </LinkButton>
+          <div className="pointer-events-none absolute -end-6 -bottom-10 size-44 rounded-full border-[14px] border-white/6" aria-hidden />
+          <div className="pointer-events-none absolute end-10 -top-8 size-20 rounded-full bg-amber/20" aria-hidden />
         </div>
         <div className="grid grid-cols-3 gap-2.5">
           <Metric label="Pledged" value={imp.mealsPledged} tone="pledged" />

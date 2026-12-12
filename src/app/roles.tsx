@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bike, MapPin, Lock, Check, Undo2, ShieldCheck, ShieldX, AlertOctagon, Building2, Users, Inbox, ArrowRight } from '../components/icons.tsx'
+import { Bike, MapPin, Lock, Check, Undo2, ShieldCheck, ShieldX, AlertOctagon, Building2, Users, Inbox, ArrowRight } from 'lucide-react'
 import { useMutation, useStore, useSession } from '../lib/store.tsx'
 import { progressOf, resolveIssue, setVerification, taskAct, type TaskAction } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -85,7 +85,7 @@ export function TaskDetail({ id }: { id: string }) {
           </li>
         ))}
       </ol>
-      <div className="relative overflow-hidden rounded-[14px] border border-line bg-surface">
+      <div className="relative overflow-hidden rounded-[24px] border border-line bg-surface">
         <ol className="space-y-0">
           {[
             ['A', 'Pick up from', mine ? donor.name : 'Donor (shown after you accept)', `Near ${t.pickupArea} · ${fmtTime(t.pickupTime)}`, 'bg-amber-soft text-amber-ink'],
@@ -104,7 +104,7 @@ export function TaskDetail({ id }: { id: string }) {
           ))}
         </ol>
       </div>
-      <div className={cx('mt-5 rounded-[14px] p-5', mine ? 'bg-green-soft' : 'border border-dashed border-line-strong')}>
+      <div className={cx('mt-5 rounded-[24px] p-5', mine ? 'bg-green-soft' : 'border border-dashed border-line-strong')}>
         <h2 className="flex items-center gap-2 t-h3 text-evergreen">
           <Lock className="size-5" aria-hidden /> Pickup instructions
         </h2>
@@ -186,11 +186,11 @@ export function AdminOverview() {
         </section>
         <section>
           <SectionHead title="Recent activity" />
-          <ul className="grid gap-2 rounded-[14px] border border-line bg-surface p-4">
+          <ul className="grid gap-2 rounded-[24px] border border-line bg-surface p-4">
             {recent.map(({ c, h }, i) => (
               <li key={i} className="flex items-center justify-between gap-3 t-small">
                 <a href={href(`/app/c/${c.id}`)} className="min-w-0 truncate hover:underline">
-                  <ContributionPill status={h.status} /> <span className="t-chatter">{state.donors.find((d) => d.id === c.donorId)?.name} · {c.quantity} meals</span>
+                  <ContributionPill status={h.status} /> <span className="text-ink-2">{state.donors.find((d) => d.id === c.donorId)?.name} · {c.quantity} meals</span>
                 </a>
                 <span className="shrink-0 t-caption">{fmtAgo(h.at)}</span>
               </li>
@@ -216,7 +216,7 @@ export function AdminVerification() {
       {pending.length ? (
         <div className="grid gap-3 md:grid-cols-2">
           {pending.map((o) => (
-            <article key={o.id} className="rounded-[14px] border border-line bg-surface p-5">
+            <article key={o.id} className="rounded-[24px] border border-line bg-surface p-5">
               <div className="flex items-start gap-3">
                 <Avatar name={o.name} tone={o.tone} size={48} square />
                 <div>
@@ -290,7 +290,7 @@ export function AdminIssues() {
     const org = state.organizations.find((o) => o.id === req.orgId)!
     const donor = state.donors.find((d) => d.id === c.donorId)!
     return (
-      <article className="rounded-[14px] border border-line bg-surface p-5">
+      <article className="rounded-[24px] border border-line bg-surface p-5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={i.resolved ? 'success' : 'warning'}>{i.resolved ? 'Resolved' : 'Open'}</Badge>
           <Badge>{i.kind}</Badge>

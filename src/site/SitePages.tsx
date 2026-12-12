@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, ClipboardCheck, FileCheck2, ShieldCheck, Thermometer, Droplets, Hand, Flame, Sprout, Users, Lock } from '../components/icons.tsx'
+import { ArrowRight, BadgeCheck, ClipboardCheck, FileCheck2, ShieldCheck, Thermometer, Droplets, Hand, Flame, Sprout, Users, Lock } from 'lucide-react'
 import { useStore } from '../lib/store.tsx'
 import { href } from '../lib/router.tsx'
 import { ExploreView } from '../components/ExploreView.tsx'
@@ -85,7 +85,7 @@ export function HowItWorksPage() {
           ['For organizations', 'Post needs in five short steps, review pledges, arrange volunteers and confirm receipt with codes.', '/for-organizations', 'For organizations'],
           ['For volunteers', 'Pick up a collection near you, follow private instructions, and mark pickup and drop-off.', '/app/welcome', 'Volunteer in the app'],
         ].map(([t, d, to, cta]) => (
-          <div key={t} className="rounded-[14px] border border-line bg-surface p-6">
+          <div key={t} className="rounded-[24px] border border-line bg-surface p-6">
             <h2 className="t-h3 text-evergreen">{t}</h2>
             <p className="mt-2 t-small text-ink-2">{d}</p>
             <a href={href(to)} className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-green hover:underline">
@@ -103,13 +103,13 @@ export function HowItWorksPage() {
           <p className="mt-4 t-body text-ink-2">
             Adapted from the <ExternalLink to="https://www.who.int/activities/promoting-safe-food-handling/five-key-to-safer-food">WHO Five Keys to Safer Food</ExternalLink>. Sufra asks for cooking time, storage and allergens, and warns when timing looks unsafe — but Sufra does not inspect or certify food. Donors and receiving organizations stay responsible for safe handling.
           </p>
-          <div className="mt-6 aspect-[4/3] overflow-hidden rounded-[14px]">
+          <div className="mt-6 aspect-[4/3] overflow-hidden rounded-[26px]">
             <Art kind="kitchen" />
           </div>
         </div>
         <ol className="grid gap-3">
           {keys.map(([Icon, t, d], i) => (
-            <li key={t} className="flex gap-4 rounded-[14px] border border-line bg-surface p-5">
+            <li key={t} className="flex gap-4 rounded-[22px] border border-line bg-surface p-5">
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-green-soft text-green" aria-hidden>
                 <Icon className="size-6" />
               </span>
@@ -127,7 +127,7 @@ export function HowItWorksPage() {
         <h2 id="faq-h" className="t-h1 text-evergreen">
           Questions
         </h2>
-        <div className="mt-6 divide-y divide-line rounded-[14px] border border-line bg-surface">
+        <div className="mt-6 divide-y divide-line rounded-[24px] border border-line bg-surface">
           {[
             ['What if I can’t make it after my pledge is accepted?', 'Cancel from your contribution page with a short reason. Your meals go straight back to the request so someone else can cover them. If you’re just late, update your handover time instead.'],
             ['Why can’t I see the exact address?', 'Organizations only share drop-off details with donors they’ve accepted and with assigned volunteers. Sufra never shows where the people receiving meals live.'],
@@ -160,16 +160,16 @@ export function ForOrganizationsPage() {
           [Users, 'Volunteers for collection', 'When donors can’t deliver, post a collection task. Volunteers see only what they need, when they need it.'],
           [ShieldCheck, 'Confirmed, not assumed', 'Handover codes, partial receipts and no-show records keep your numbers honest for your committee and donors.'],
         ].map(([Icon, t, d]) => (
-          <div key={t as string} className="rounded-[14px] border border-line bg-surface p-6">
+          <div key={t as string} className="rounded-[24px] border border-line bg-surface p-6">
             <Icon className="size-8 text-clay" aria-hidden />
             <h2 className="mt-4 t-h3 text-evergreen">{t as string}</h2>
             <p className="mt-2 t-small text-ink-2">{d as string}</p>
           </div>
         ))}
       </div>
-      <section id="verification" className="mt-16 scroll-mt-28 grid items-center gap-10 rounded-[14px] bg-evergreen p-6 text-on-dark sm:p-10 lg:grid-cols-[1.2fr_1fr]">
+      <section id="verification" className="mt-16 scroll-mt-28 grid items-center gap-10 rounded-[32px] bg-evergreen p-6 text-on-dark sm:p-10 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <p className="t-eyebrow !text-on-dark-2">Verification</p>
+          <p className="t-eyebrow !text-amber">Verification</p>
           <h2 className="mt-2 t-h1">How organizations are verified</h2>
           <ol className="mt-6 space-y-4">
             {[
@@ -191,7 +191,7 @@ export function ForOrganizationsPage() {
           </LinkButton>
           <p className="mt-3 t-caption !text-on-dark-2">The demo uses sample organizations — no sign-up or documents needed.</p>
         </div>
-        <div className="aspect-[4/3] overflow-hidden rounded-[14px]">
+        <div className="aspect-[4/3] overflow-hidden rounded-[26px]">
           <Art kind="kitchen" />
         </div>
       </section>
