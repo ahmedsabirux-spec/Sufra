@@ -2,7 +2,8 @@ import type React from 'react'
 // Original Sufra illustration set — one consistent style: warm top-left light, flat forms with a single shadow plane,
 // food colours from the brand palette. Every image slot goes through <Art>; drop licensed photos into PHOTOS to replace.
 import type { MealType } from '../lib/types.ts'
-import { PHOTOS } from './photos.ts'
+import { useState } from 'react'
+import { PHOTOS, PHOTO_ALT } from './photos.ts'
 
 export type ArtKind = 'box' | 'dates' | 'deg' | 'fruit' | 'kitchen' | 'volunteer' | 'handover' | 'table'
 
@@ -36,10 +37,21 @@ const BG: Record<ArtKind, [string, string]> = {
 }
 
 export function Art({ kind, className = '', alt, decorative, rounded = true }: { kind: ArtKind; className?: string; alt?: string; decorative?: boolean; rounded?: boolean }) {
-  const photo = PHOTOS[kind]
-  const label = alt ?? ALT[kind]
+  const [failed, setFailed] = useState(false)
+  const photo = failed ? undefined : PHOTOS[kind]
+  const label = photo ? (alt && !alt.startsWith('Illustration') ? alt : PHOTO_ALT[kind] ?? ALT[kind]) : alt ?? ALT[kind]
   if (photo)
-    return <img src={photo} alt={decorative ? '' : label} className={`h-full w-full object-cover ${rounded ? '' : ''} ${className}`} loading="lazy" decoding="async" />
+    return (
+      <img
+        src={photo}
+        alt={decorative ? '' : label}
+        className={`art-photo h-full w-full object-cover ${rounded ? '' : ''} ${className}`}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+      />
+    )
   const [a, b] = BG[kind]
   const id = `g-${kind}`
   return (

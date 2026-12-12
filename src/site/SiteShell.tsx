@@ -150,6 +150,13 @@ function SiteFooter() {
             Support: <span className="text-on-dark">help@sufra.example</span> (demo address) · Built during the BuildGood Ramadan Buildathon, Dec 2026.
           </p>
           <p>Food guidance adapted from the WHO Five Keys to Safer Food. Sufra does not inspect or certify food.</p>
+          <p>
+            Photos: free-licence stock from{' '}
+            <a href="https://www.freepik.com" target="_blank" rel="noreferrer" className="underline hover:text-amber">
+              Freepik
+            </a>
+            . People shown are models, not Sufra donors, volunteers or recipients.
+          </p>
         </div>
       </div>
     </footer>

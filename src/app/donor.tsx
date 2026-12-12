@@ -5,10 +5,11 @@ import { impactOf, progressOf } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
 import { href } from '../lib/router.tsx'
 import { nextStep } from '../lib/nextStep.ts'
-import { fmtNum } from '../lib/format.ts'
 import { useT } from '../lib/i18n.ts'
 import { ContributionCard, MealCard, OrgCard } from '../components/cards.tsx'
 import { ExploreView } from '../components/ExploreView.tsx'
+import { Art } from '../art/MealArt.tsx'
+import { CountUp } from '../site/Landing.tsx'
 import { ImpactView } from '../components/ImpactView.tsx'
 import { EmptyState, LinkButton, Metric, SectionHead, SkeletonList, cx } from '../components/ui.tsx'
 import { AppPage } from './AppShell.tsx'
@@ -38,15 +39,19 @@ export function DonorHome() {
   return (
     <AppPage title={`Assalamu alaikum, ${first}`} subtitle={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} wide>
       <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="on-dark relative overflow-hidden rounded-[28px] bg-evergreen p-6 text-on-dark">
+        <div className="group on-dark relative isolate overflow-hidden rounded-[28px] bg-evergreen p-6 text-on-dark animate-rise">
+          <div className="absolute inset-0 -z-10 opacity-45" aria-hidden>
+            <div className="kenburns h-full w-full">
+              <Art kind="table" decorative />
+            </div>
+          </div>
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-evergreen via-evergreen/85 to-evergreen/30" aria-hidden />
           <p className="t-label text-on-dark-2">Open needs right now</p>
-          <p className="mt-1 t-metric text-5xl">{fmtNum(needs.reduce((n, x) => n + x.p.remaining, 0))}</p>
+          <p className="mt-1 t-metric text-5xl"><CountUp to={needs.reduce((n, x) => n + x.p.remaining, 0)} /></p>
           <p className="mt-1 t-small text-on-dark-2">meals across {needs.length} verified requests · {needs.filter((x) => x.p.urgent).length} urgent</p>
           <LinkButton href={href('/app/explore')} variant="give" className="mt-5">
             <HandHeart className="size-4.5" aria-hidden /> Contribute meals
           </LinkButton>
-          <div className="pointer-events-none absolute -end-6 -bottom-10 size-44 rounded-full border-[14px] border-white/6" aria-hidden />
-          <div className="pointer-events-none absolute end-10 -top-8 size-20 rounded-full bg-amber/20" aria-hidden />
         </div>
         <div className="grid grid-cols-3 gap-2.5">
           <Metric label="Pledged" value={imp.mealsPledged} tone="pledged" />
@@ -58,7 +63,7 @@ export function DonorHome() {
       {todo.length > 0 && (
         <section aria-labelledby="todo-h" className="mt-8">
           <SectionHead id="todo-h" title={`Needs your action (${todo.length})`} />
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="stagger grid gap-3 md:grid-cols-2">
             {todo.map(({ c }) => (
               <ContributionCard key={c.id} c={c} />
             ))}
@@ -96,7 +101,7 @@ export function DonorHome() {
       {waiting.length > 0 && (
         <section aria-labelledby="cur-h" className="mt-9">
           <SectionHead id="cur-h" title="In progress" action={<a href={href('/app/giving')} className="inline-flex min-h-10 items-center t-label text-green hover:underline">My giving</a>} />
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="stagger grid gap-3 md:grid-cols-2">
             {waiting.map(({ c }) => (
               <ContributionCard key={c.id} c={c} />
             ))}
@@ -152,7 +157,7 @@ export function DonorGiving() {
         ))}
       </div>
       {list.length ? (
-        <div className="grid gap-3 md:grid-cols-2" role="tabpanel">
+        <div className="stagger grid gap-3 md:grid-cols-2" role="tabpanel">
           {list.map((c) => (
             <ContributionCard key={c.id} c={c} />
           ))}

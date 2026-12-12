@@ -155,7 +155,7 @@ export function ExploreView({ base }: { base: '' | '/app' }) {
       {loading ? (
         <SkeletonList rows={3} card />
       ) : list.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {list.map(({ r }) => (
             <MealCard key={r.id} req={r} to={`${base}/r/${r.id}`} />
           ))}

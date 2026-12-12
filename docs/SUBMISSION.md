@@ -42,7 +42,7 @@ Every Ramadan, people want to give iftar meals, but organizations coordinate off
 All organizations, people and numbers are labelled sample data. No real recipients' identities or addresses are shown.
 
 ## Tools used
-Replit (hosting), Claude by Anthropic (design and code assistant), React 18, TypeScript, Vite, Tailwind CSS v4, lucide-react icons, Fontsource fonts (Fraunces, Inter, Noto Nastaliq Urdu), Playwright and axe-core (testing). No paid APIs; data stays in the browser for the demo.
+Replit (hosting), Claude by Anthropic (design and code assistant), React 18, TypeScript, Vite, Tailwind CSS v4, lucide-react icons, Fontsource fonts (Fraunces, Inter, Noto Nastaliq Urdu), free-licence stock photos from Freepik, Playwright and axe-core (testing). No paid APIs; data stays in the browser for the demo.
 
 ## What's next
 Real organization verification, SMS/WhatsApp notifications for handover codes, and a shared backend so pledges sync across devices.
