@@ -44,7 +44,7 @@ export default function Landing() {
                     {w}&nbsp;
                   </span>
                 ))}
-              <em className="word text-clay" style={{ fontVariationSettings: '"SOFT" 100, "WONK" 1', animationDelay: '560ms' }}>
+              <em className="word not-italic text-green">
                 {t('together')}
                 {lang === 'en' && '.'}
               </em>

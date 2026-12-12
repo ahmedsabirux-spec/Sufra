@@ -1,13 +1,30 @@
 import { href } from '../lib/router.tsx'
 import { cx } from './ui.tsx'
 
+/** The Spread: a sufra cloth seen from above — six places, five set, one open (saffron ring).
+ *  Below 26 px it drops to four places so it stays legible. */
 export function Mark({ size = 34, onDark }: { size?: number; onDark?: boolean }) {
+  const cloth = onDark ? '#FFFFFF' : '#0E5A4A'
+  const plate = onDark ? '#0E5A4A' : '#FFFFFF'
+  if (size < 26)
+    return (
+      <svg viewBox="0 0 96 84" width={size} height={(size * 84) / 96} aria-hidden className="shrink-0">
+        <rect width="96" height="84" rx="20" fill={cloth} />
+        <circle cx="30" cy="28" r="12" fill={plate} />
+        <circle cx="66" cy="28" r="12" fill={plate} />
+        <circle cx="30" cy="57" r="12" fill={plate} />
+        <circle cx="66" cy="57" r="9.5" fill="none" stroke="#F2A516" strokeWidth="5" />
+      </svg>
+    )
   return (
-    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden className="shrink-0">
-      <rect width="40" height="40" rx="12" fill={onDark ? '#F7F3E8' : '#153B33'} />
-      <rect x="6" y="27" width="28" height="4" rx="2" fill="#9A4A22" />
-      <circle cx="20" cy="18" r="10" fill={onDark ? '#153B33' : '#F7F3E8'} />
-      <circle cx="20" cy="18" r="5.2" fill="#E8A94A" />
+    <svg viewBox="0 0 96 72" width={size} height={(size * 72) / 96} aria-hidden className="shrink-0">
+      <rect width="96" height="72" rx="18" fill={cloth} />
+      {[24, 48, 72].map((x) => (
+        <circle key={x} cx={x} cy="24" r="9" fill={plate} />
+      ))}
+      <circle cx="24" cy="48" r="9" fill={plate} />
+      <circle cx="48" cy="48" r="9" fill={plate} />
+      <circle cx="72" cy="48" r="7.3" fill="none" stroke="#F2A516" strokeWidth="3" />
     </svg>
   )
 }
@@ -15,9 +32,11 @@ export function Mark({ size = 34, onDark }: { size?: number; onDark?: boolean })
 export function Logo({ onDark, to = '/', size = 'md' }: { onDark?: boolean; to?: string; size?: 'md' | 'lg' }) {
   return (
     <a href={href(to)} className="inline-flex items-center gap-2.5 rounded-xl" aria-label="Sufra home">
-      <Mark onDark={onDark} size={size === 'lg' ? 40 : 34} />
-      <span className={cx('font-display font-semibold tracking-[-0.03em]', size === 'lg' ? 'text-[1.9rem]' : 'text-[1.6rem]', onDark ? 'text-on-dark' : 'text-evergreen')} style={{ fontVariationSettings: '"SOFT" 100, "opsz" 72' }}>
-        Sufra
+      <Mark onDark={onDark} size={size === 'lg' ? 46 : 40} />
+      <span className={cx('font-display font-bold tracking-[-0.03em] leading-none', size === 'lg' ? 'text-[1.95rem]' : 'text-[1.65rem]', onDark ? 'text-on-dark' : 'text-ink')}>sufra</span>
+      <span aria-hidden className={cx('h-6 w-px max-[430px]:hidden', onDark ? 'bg-white/25' : 'bg-line-strong')} />
+      <span lang="ur" className={cx('font-[Gulzar] leading-none max-[430px]:hidden', size === 'lg' ? 'text-[2rem] -mt-2' : 'text-[1.7rem] -mt-1.5', onDark ? 'text-amber' : 'text-green')}>
+        سفرہ
       </span>
     </a>
   )

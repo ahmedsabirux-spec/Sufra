@@ -1,10 +1,12 @@
-import { useState } from 'react'
-import { ArrowRight, HandHeart, Building2, Bike, ShieldCheck, Clock } from 'lucide-react'
-import { useStore } from '../lib/store.tsx'
-import { navigate } from '../lib/router.tsx'
+import { useState, type FormEvent } from 'react'
+import { ArrowRight, HandHeart, Building2, Bike, Clock, KeyRound, Eye } from 'lucide-react'
+import { useStore, useMutation } from '../lib/store.tsx'
+import { href, navigate } from '../lib/router.tsx'
 import type { Role } from '../lib/types.ts'
+import { login } from '../lib/accounts.ts'
+import { DEMO_LOGINS, DEMO_PASSWORD } from '../lib/seed.ts'
 import { Art, type ArtKind } from '../art/MealArt.tsx'
-import { Avatar, Button, Callout, VerifiedMark, cx } from '../components/ui.tsx'
+import { Button, Callout, ErrorSummary, Field, inputCls, cx } from '../components/ui.tsx'
 import { Logo } from '../components/Brand.tsx'
 import { HOME_FOR } from './AppShell.tsx'
 
@@ -14,55 +16,74 @@ const SLIDES: [ArtKind, string, string][] = [
   ['handover', 'See it reach the table', 'The organization confirms receipt with your handover code. That’s when it counts.'],
 ]
 
-const ROLES: { role: Role; title: string; body: string; icon: typeof HandHeart }[] = [
+export const JOIN_ROLES: { role: Exclude<Role, 'admin'>; title: string; body: string; icon: typeof HandHeart }[] = [
   { role: 'donor', title: 'I want to give meals', body: 'Home cooks, restaurants, caterers and businesses', icon: HandHeart },
-  { role: 'organization', title: 'I coordinate an organization', body: 'Masjids, charities and community kitchens', icon: Building2 },
-  { role: 'volunteer', title: 'I can collect & deliver', body: 'Pick up food from donors near you', icon: Bike },
-  { role: 'admin', title: 'Sufra team', body: 'Verification and oversight (demo)', icon: ShieldCheck },
+  { role: 'volunteer', title: 'I can collect and deliver', body: 'Pick up food for organizations near you', icon: Bike },
+  { role: 'organization', title: 'I coordinate an organization', body: 'Masjids, charities and community kitchens · needs verification', icon: Building2 },
 ]
 
+const ROLE_GROUP: Record<Role, string> = { donor: 'Donors', organization: 'Organizations', volunteer: 'Volunteers', admin: 'Sufra team' }
+
 export default function Welcome({ query }: { query: URLSearchParams }) {
-  const { state, signIn, toast, sessionExpired } = useStore()
-  const preRole = query.get('role') as Role | null
+  const { state, signIn, toast, sessionExpired, session } = useStore()
   const next = query.get('next')
-  const [step, setStep] = useState<'intro' | 'role' | 'account'>(preRole ? 'account' : next || sessionExpired ? 'role' : 'intro')
+  const [step, setStep] = useState<'intro' | 'login' | 'join'>(query.get('mode') === 'join' ? 'join' : next || sessionExpired || session || query.get('role') ? 'login' : 'intro')
   const [slide, setSlide] = useState(0)
-  const [role, setRole] = useState<Role | null>(preRole)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
+  const [tried, setTried] = useState(false)
+  const m = useMutation()
+  const preRole = query.get('role') as Role | null
 
-  const accounts =
-    role === 'donor'
-      ? state.donors.map((d) => ({ id: d.id, name: d.name, sub: `${d.kind} · ${d.area}`, extra: d.about }))
-      : role === 'organization'
-        ? state.organizations.map((o) => ({ id: o.id, name: o.name, sub: `${o.coordinator} · ${o.kind}`, extra: <VerifiedMark org={o} />, tone: o.tone }))
-        : role === 'volunteer'
-          ? state.volunteers.map((v) => ({ id: v.id, name: v.name, sub: `${v.transport} · ${v.area}`, extra: 'Volunteer' }))
-          : state.admins.map((a) => ({ id: a.id, name: a.name, sub: a.title, extra: 'Can verify organizations and resolve issues' }))
-
-  const pick = (id: string, name: string) => {
-    signIn(role!, id)
-    toast(`Signed in as ${name}. This is a demo account — no password needed.`, 'info')
-    navigate(next && role === 'donor' ? next : HOME_FOR[role!], { replace: true })
+  const finish = (r: { role: Role; actorId: string }, label: string) => {
+    signIn(r.role, r.actorId)
+    toast(`Signed in as ${label}.`, 'success')
+    const ok = next && (r.role === 'donor' || !next.includes('/give'))
+    // Let the new session render before routing, or a protected route would bounce back here.
+    setTimeout(() => navigate(ok ? next! : HOME_FOR[r.role], { replace: true }), 0)
   }
+
+  const submit = async (e?: FormEvent, override?: { email: string; label: string }) => {
+    e?.preventDefault()
+    setTried(true)
+    const em = override?.email ?? email
+    const pw = override ? DEMO_PASSWORD : password
+    if (!override && (!em.trim() || !pw)) return
+    const r = await m.run((s) => ({ state: s, result: login(s, em, pw) }), { retry: true })
+    if (r) {
+      const acc = DEMO_LOGINS.find((d) => d.email === em.trim().toLowerCase())
+      const actorName =
+        r.role === 'donor' ? state.donors.find((d) => d.id === r.actorId)?.name : r.role === 'organization' ? state.organizations.find((d) => d.id === r.actorId)?.name : r.role === 'volunteer' ? state.volunteers.find((d) => d.id === r.actorId)?.name : state.admins.find((d) => d.id === r.actorId)?.name
+      finish(r, actorName ?? acc?.label ?? em)
+    }
+  }
+
+  const fieldErrs = tried && !m.pending ? [!email.trim() && 'Enter your email address.', !password && 'Enter your password.'].filter(Boolean) as string[] : []
+  const groups = (['donor', 'organization', 'volunteer', 'admin'] as Role[]).map((role) => ({ role, items: DEMO_LOGINS.filter((d) => d.role === role) }))
+  const ordered = preRole ? [...groups.filter((g) => g.role === preRole), ...groups.filter((g) => g.role !== preRole)] : groups
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <div className="mx-auto flex min-h-dvh max-w-[1100px] flex-col px-5 pt-safe sm:px-8 lg:grid lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
-        <div className="flex items-center justify-between py-5 lg:absolute lg:top-6">
+      <div className="mx-auto flex min-h-dvh max-w-[1120px] flex-col px-5 pt-safe sm:px-8 lg:grid lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-16">
+        <div className="flex items-center justify-between py-5 lg:col-span-2">
           <Logo />
+          <a href={href('/app/explore')} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 t-label text-green hover:bg-green-soft">
+            Browse as a guest <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+          </a>
         </div>
 
-        {/* Visual column (desktop) / top (mobile intro) */}
-        <div className={cx('relative lg:block', step === 'intro' ? 'block' : 'hidden')}>
-          <div className="aspect-[4/3] overflow-hidden rounded-[32px] shadow-[var(--shadow-2)] lg:aspect-[4/5]">
-            <Art kind={step === 'intro' ? SLIDES[slide][0] : role === 'organization' ? 'kitchen' : role === 'volunteer' ? 'volunteer' : 'table'} decorative />
+        <div className={cx('relative lg:sticky lg:top-6 lg:block', step === 'intro' ? 'block' : 'hidden')}>
+          <div className="group aspect-[4/3] overflow-hidden rounded-[32px] shadow-[var(--shadow-2)] lg:aspect-[4/5]">
+            <Art kind={step === 'intro' ? SLIDES[slide][0] : 'table'} decorative />
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col py-6 lg:py-24">
+        <div className="flex flex-1 flex-col pb-10 lg:pt-6">
           {sessionExpired && (
             <div className="mb-5">
               <Callout tone="warning" icon={<Clock className="size-5" aria-hidden />} title="Your session expired">
-                Sign in again to continue. Anything you hadn’t submitted was kept as a draft on this device.
+                Log in again to continue. Anything you hadn’t submitted was kept as a draft on this device.
               </Callout>
             </div>
           )}
@@ -78,32 +99,42 @@ export default function Welcome({ query }: { query: URLSearchParams }) {
               </div>
               <div className="mt-6 flex gap-2" aria-hidden>
                 {SLIDES.map((_, i) => (
-                  <span key={i} className={cx('h-2 rounded-full transition-all', i === slide ? 'w-8 bg-evergreen' : 'w-2 bg-line-strong')} />
+                  <span key={i} className={cx('h-2 rounded-full transition-all', i === slide ? 'w-8 bg-green' : 'w-2 bg-line-strong')} />
                 ))}
               </div>
-              <div className="mt-auto flex items-center justify-between gap-3 pt-10 lg:mt-10">
-                <Button variant="quiet" onClick={() => setStep('role')}>
-                  Skip
-                </Button>
-                <Button size="lg" onClick={() => (slide < SLIDES.length - 1 ? setSlide(slide + 1) : setStep('role'))}>
-                  {slide < SLIDES.length - 1 ? 'Next' : 'Get started'} <ArrowRight className="size-5 rtl:rotate-180" aria-hidden />
-                </Button>
+              <div className="mt-auto grid gap-3 pt-10 sm:grid-cols-2 lg:mt-10">
+                {slide < SLIDES.length - 1 ? (
+                  <>
+                    <Button variant="secondary" size="lg" onClick={() => setStep('login')}>
+                      Log in
+                    </Button>
+                    <Button size="lg" onClick={() => setSlide(slide + 1)}>
+                      Next <ArrowRight className="size-5 rtl:rotate-180" aria-hidden />
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="secondary" size="lg" onClick={() => setStep('login')}>
+                      I have an account
+                    </Button>
+                    <Button size="lg" variant="give" onClick={() => setStep('join')}>
+                      Create an account
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           )}
 
-          {step === 'role' && (
+          {step === 'join' && (
             <div className="animate-rise">
-              <h1 className="t-h1 text-evergreen">How will you use Sufra?</h1>
-              <p className="mt-2 t-body text-ink-2">Each role gets its own app. You can switch any time from Profile.</p>
+              <h1 className="t-h1 text-evergreen">How will you help?</h1>
+              <p className="mt-2 t-body text-ink-2">Each role gets its own home, tabs and permissions. A person can hold one role per account.</p>
               <ul className="mt-6 grid gap-3">
-                {ROLES.map((r) => (
+                {JOIN_ROLES.map((r) => (
                   <li key={r.role}>
-                    <button
-                      onClick={() => {
-                        setRole(r.role)
-                        setStep('account')
-                      }}
+                    <a
+                      href={href(`/app/join?role=${r.role}${next ? `&next=${encodeURIComponent(next)}` : ''}`)}
                       className="flex min-h-20 w-full items-center gap-4 rounded-[22px] border-[1.5px] border-line bg-surface p-4 text-start transition-colors hover:border-green hover:bg-green-soft/40"
                     >
                       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-green-soft text-green" aria-hidden>
@@ -114,36 +145,86 @@ export default function Welcome({ query }: { query: URLSearchParams }) {
                         <span className="block t-small text-ink-3">{r.body}</span>
                       </span>
                       <ArrowRight className="size-5 text-ink-3 rtl:rotate-180" aria-hidden />
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
+              <p className="mt-6 t-small text-ink-2">
+                Already have an account?{' '}
+                <button className="font-semibold text-green underline-offset-2 hover:underline" onClick={() => setStep('login')}>
+                  Log in
+                </button>
+              </p>
             </div>
           )}
 
-          {step === 'account' && role && (
+          {step === 'login' && (
             <div className="animate-rise">
-              <button onClick={() => setStep('role')} className="mb-3 inline-flex min-h-10 items-center gap-1.5 t-label text-green hover:underline">
-                <ArrowRight className="size-4 rotate-180 rtl:rotate-0" aria-hidden /> Change role
-              </button>
-              <h1 className="t-h1 text-evergreen">Choose a demo account</h1>
-              <p className="mt-2 t-body text-ink-2">These are fictional sample accounts so judges can try every journey — no passwords, OTPs or approval waits.</p>
-              <ul className="mt-6 grid gap-2.5">
-                {accounts.map((a) => (
-                  <li key={a.id}>
-                    <button onClick={() => pick(a.id, a.name)} className="flex min-h-18 w-full items-center gap-3.5 rounded-[20px] border-[1.5px] border-line bg-surface p-3.5 text-start hover:border-green hover:bg-green-soft/40">
-                      <Avatar name={a.name} tone={'tone' in a ? (a.tone as string) : '#9A4A22'} size={44} square={role === 'organization'} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block t-title">{a.name}</span>
-                        <span className="block t-small text-ink-3">{a.sub}</span>
-                        <span className="mt-1 block t-caption">{a.extra}</span>
-                      </span>
-                      <ArrowRight className="size-5 shrink-0 text-green rtl:rotate-180" aria-hidden />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 t-caption">Tip: open a second tab as another role — updates sync between tabs.</p>
+              <h1 className="t-h1 text-evergreen">Log in to Sufra</h1>
+              <p className="mt-2 t-body text-ink-2">{next ? 'Log in to continue where you left off.' : 'Donors, volunteers and organizations all log in here; Sufra opens the right home for your role.'}</p>
+              <form onSubmit={submit} noValidate className="mt-6 grid gap-4">
+                <ErrorSummary errors={fieldErrs.length ? fieldErrs : m.error ? [m.error] : []} title="We couldn’t log you in" />
+                <Field label="Email" error={tried && !email.trim() ? 'Enter your email address.' : undefined}>
+                  {(a) => <input {...a} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />}
+                </Field>
+                <Field label="Password" error={tried && !password ? 'Enter your password.' : undefined}>
+                  {(a) => (
+                    <div className="relative">
+                      <input {...a} type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={cx(inputCls, 'pe-24')} />
+                      <button type="button" onClick={() => setShow(!show)} aria-pressed={show} className="absolute inset-y-1 end-1 inline-flex items-center gap-1.5 rounded-lg px-3 t-label text-green hover:bg-green-soft">
+                        <Eye className="size-4" aria-hidden /> {show ? 'Hide' : 'Show'}
+                      </button>
+                    </div>
+                  )}
+                </Field>
+                <Button type="submit" size="lg" loading={m.pending} loadingText="Checking…">
+                  <KeyRound className="size-5" aria-hidden /> Log in
+                </Button>
+              </form>
+              <p className="mt-4 t-small text-ink-2">
+                New to Sufra?{' '}
+                <button className="font-semibold text-green underline-offset-2 hover:underline" onClick={() => setStep('join')}>
+                  Create an account
+                </button>{' '}
+                — donors and volunteers start right away; organizations are verified first.
+              </p>
+
+              <section aria-labelledby="demo-h" className="mt-9 rounded-[24px] border border-line bg-surface p-4 sm:p-5">
+                <h2 id="demo-h" className="t-h3 text-evergreen">
+                  Demo accounts for judges
+                </h2>
+                <p className="mt-1 t-small text-ink-2">
+                  Fictional sample accounts, pre-verified so you never wait for email or approval. Password for all: <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[0.9em] text-ink">{DEMO_PASSWORD}</code>
+                </p>
+                <div className="mt-4 grid gap-5">
+                  {ordered.map((g) => (
+                    <div key={g.role}>
+                      <h3 className="t-label text-ink-3">{ROLE_GROUP[g.role]}</h3>
+                      <ul className="mt-2 grid gap-2">
+                        {g.items.map((d) => (
+                          <li key={d.email}>
+                            <button
+                              onClick={() => {
+                                setEmail(d.email)
+                                setPassword(DEMO_PASSWORD)
+                                submit(undefined, { email: d.email, label: d.label })
+                              }}
+                              disabled={m.pending}
+                              className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line px-3.5 py-2.5 text-start hover:border-green hover:bg-green-soft/40 disabled:opacity-60"
+                            >
+                              <span className="min-w-0 flex-1">
+                                <span className="block t-title">{d.label}</span>
+                                <span className="block truncate t-caption">{d.email}</span>
+                              </span>
+                              <span className="shrink-0 t-label text-green">Log in</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
             </div>
           )}
         </div>

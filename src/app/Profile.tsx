@@ -62,7 +62,7 @@ export function Profile() {
             <SectionHead title="Account" />
             <div className="grid gap-2">
               <LinkButton href={href('/app/welcome')} variant="secondary" className="justify-start">
-                <Repeat className="size-4.5" aria-hidden /> Switch demo account or role
+                <Repeat className="size-4.5" aria-hidden /> Log in as another account
               </LinkButton>
               <Button
                 variant="quiet"
@@ -72,10 +72,10 @@ export function Profile() {
                   navigate('/', { replace: true })
                 }}
               >
-                <LogOut className="size-4.5" aria-hidden /> Sign out
+                <LogOut className="size-4.5" aria-hidden /> Log out
               </Button>
             </div>
-            <p className="mt-3 t-caption">Demo accounts have no passwords. Real sign-in (phone OTP + organization verification) would replace this in production.</p>
+            <p className="mt-3 t-caption">Accounts in this demo are stored in this browser’s simulated backend with hashed passwords. The production build moves sign-in to Supabase Auth.</p>
           </section>
 
           <section className="rounded-[24px] border border-line bg-surface p-5">

@@ -79,7 +79,7 @@ npm run build    # static site + PWA in dist/
 
 ## Stack
 
-Vite, React 18, TypeScript, Tailwind CSS v4, lucide-react and self-hosted Fontsource fonts (Fraunces, Inter, Noto Nastaliq Urdu). No runtime backend.
+Vite, React 18, TypeScript, Tailwind CSS v4, lucide-react and self-hosted Fontsource fonts (Gabarito, Inter, Gulzar, Noto Nastaliq Urdu). No runtime backend yet: accounts and data run on a simulated backend in the browser (see docs/SUBMISSION.md).
 
 | Path | What |
 |---|---|

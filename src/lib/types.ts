@@ -14,6 +14,38 @@ export interface Organization {
   coordinator: string
   tone: string // avatar colour
   isDemo: boolean
+  /** Onboarding details (registration flow). Documents are file references only; files stay private. */
+  contactPhone?: string
+  regNumber?: string
+  documents?: OrgDocument[]
+  submittedAt?: string
+}
+
+export interface OrgDocument {
+  id: string
+  kind: 'Registration certificate' | 'Letter on letterhead' | 'Premises photo'
+  fileName: string
+  sizeKb: number
+  uploadedAt: string
+}
+
+export type MembershipStatus = 'pending' | 'approved' | 'declined'
+export interface Membership {
+  orgId: string
+  status: MembershipStatus
+  at: string
+  note?: string
+}
+
+/** A sign-in identity. In this demo environment accounts live in the simulated backend in this browser. */
+export interface Account {
+  id: string
+  email: string
+  passwordHash: string
+  role: Role
+  actorId: string
+  createdAt: string
+  isDemo: boolean
 }
 
 export interface Donor {
@@ -29,6 +61,8 @@ export interface Volunteer {
   name: string
   area: string
   transport: 'Motorbike' | 'Car' | 'On foot'
+  availability?: string[]
+  memberships?: Membership[]
 }
 
 export interface Admin {
@@ -156,6 +190,7 @@ export interface AppState {
   contributions: Contribution[]
   tasks: VolunteerTask[]
   issues: Issue[]
+  accounts: Account[]
 }
 
 export interface Session {

@@ -10,6 +10,7 @@ import {
   createTask,
   DomainError,
   impactOf,
+  isPublic,
   MAX_CODE_ATTEMPTS,
   progressOf,
   raiseIssue,
@@ -21,6 +22,8 @@ import {
   draftFromRequest,
   type ContributionDraft,
 } from '../src/lib/domain.ts'
+import { login, registerDonor, registerOrganization, registerVolunteer, decideMembership, applyToOrg, validateOrg } from '../src/lib/accounts.ts'
+import { DEMO_LOGINS, DEMO_PASSWORD } from '../src/lib/seed.ts'
 import { mutate, newKey, resetServer, setNetwork, NetworkError, serverState } from '../src/lib/api.ts'
 import type { AppState } from '../src/lib/types.ts'
 
@@ -267,6 +270,48 @@ await ok('offline and server failures reject and save nothing', async () => {
   setNetwork({ offline: false, failNext: true })
   await assert.rejects(mutate(newKey(), (st) => ({ state: createContribution(st, 'req_jumuah', 'don_noor', draft('5'), today).state, result: 1 })), NetworkError)
   assert.equal(serverState().contributions.length, before)
+})
+
+
+// ---------------------------------------------------------------- Accounts and onboarding
+await ok('every published demo login works; wrong password is refused with one message', () => {
+  const s = seedState()
+  for (const d of DEMO_LOGINS) assert.deepEqual(login(s, d.email, DEMO_PASSWORD), { role: d.role, actorId: d.actorId })
+  assert.throws(() => login(s, 'ayesha@demo.sufra', 'wrong-pass'), /don’t match/)
+  assert.throws(() => login(s, 'nobody@demo.sufra', DEMO_PASSWORD), /don’t match/)
+})
+await ok('donor sign-up creates an account that can log in; duplicate email is refused', () => {
+  const s0 = seedState()
+  const d = { name: 'Test Donor', email: 'New@Example.com', password: 'longpassword', kind: 'Individual' as const, area: 'F-6, Islamabad' }
+  const r = registerDonor(s0, d)
+  assert.equal(login(r.state, 'new@example.com', 'longpassword').actorId, r.result.actorId)
+  assert.ok(!r.state.accounts.some((a) => a.passwordHash.includes('longpassword')))
+  assert.throws(() => registerDonor(r.state, d), DomainError)
+})
+await ok('a newly registered organization is pending and its requests stay hidden', () => {
+  const s0 = seedState()
+  const draft = { name: 'Coordinator Name', email: 'org@example.com', password: 'longpassword', orgName: 'Test Masjid Committee', kind: 'Masjid' as const, phone: '+92 300 1234567', area: 'G-6, Islamabad', about: 'Nightly iftar for workers and travellers near the market.', servesSince: '2015', regNumber: '', documents: [] }
+  assert.ok(validateOrg(s0, draft).documents)
+  const ready = { ...draft, documents: [{ kind: 'Letter on letterhead' as const, fileName: 'letter.pdf', sizeKb: 120 }] }
+  const r = registerOrganization(s0, ready)
+  const org = r.state.organizations.find((o) => o.id === r.result.actorId)!
+  assert.equal(org.verification, 'pending')
+  const c = createRequest(r.state, org.id, { ...draftFromRequest(s0.requests[0]), date: addDays(1) }, today)
+  const req = c.state.requests.find((x) => x.id === c.id)!
+  assert.equal(isPublic(c.state, req), false)
+  assert.equal(isPublic(setVerification(c.state, org.id, 'verified', 'Letter checked'), req), true)
+})
+await ok('volunteers see no tasks until approved; an organization approves or declines with a reason', () => {
+  const s0 = seedState()
+  const r = registerVolunteer(s0, { name: 'Vol Test', email: 'vol@example.com', password: 'longpassword', area: 'G-11', transport: 'Motorbike', availability: ['Mon', 'Before iftar (4–7 PM)'], orgIds: ['org_alnoor'] })
+  const vid = r.result.actorId
+  const open = r.state.tasks.find((t) => t.status === 'open' && t.orgId === 'org_alnoor')
+  if (open) assert.throws(() => taskAct(r.state, open.id, 'accept', 'volunteer', vid), /approved/)
+  assert.throws(() => decideMembership(r.state, 'org_alnoor', vid, 'declined', ''), DomainError)
+  const s2 = decideMembership(r.state, 'org_alnoor', vid, 'approved')
+  if (open) assert.equal(taskAct(s2, open.id, 'accept', 'volunteer', vid).tasks.find((t) => t.id === open.id)!.volunteerId, vid)
+  assert.throws(() => applyToOrg(s2, vid, 'org_alnoor'), DomainError)
+  assert.throws(() => applyToOrg(s2, vid, 'org_ummah'), /verified/)
 })
 
 console.log(`\n${passed} checks passed.`)

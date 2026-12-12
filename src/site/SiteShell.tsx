@@ -120,7 +120,7 @@ function SiteFooter() {
       <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.3fr_2fr]">
         <div>
           <Logo onDark />
-          <p className="mt-4 max-w-sm font-display text-2xl text-on-dark" style={{ fontVariationSettings: '"SOFT" 100' }}>
+          <p className="mt-4 max-w-sm font-display text-2xl text-on-dark">
             Goodness is better when shared.
           </p>
           <p className="mt-3 max-w-sm t-small">

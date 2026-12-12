@@ -8,6 +8,8 @@ import { ExplorePage, ForOrganizationsPage, HowItWorksPage, ImpactPage, LegalPag
 import DesignSystem from './site/DesignSystem.tsx'
 import { AppPage, AppShell, HOME_FOR } from './app/AppShell.tsx'
 import Welcome from './app/Welcome.tsx'
+import Register from './app/Register.tsx'
+import { OrgVolunteers } from './app/volunteers.tsx'
 import { DonorExplore, DonorGiving, DonorHome, DonorImpact } from './app/donor.tsx'
 import Contribute from './app/Contribute.tsx'
 import ContributionPage from './app/ContributionPage.tsx'
@@ -33,10 +35,12 @@ const TITLES: Record<string, string> = {
   app: 'App',
 }
 
+const GUEST = ['explore', 'r', 'impact']
+
 /** Screens each role may open. Anything else redirects to that role's home. */
 const ALLOWED: Record<Role, string[]> = {
   donor: ['home', 'explore', 'r', 'giving', 'c', 'impact', 'profile', 'install'],
-  organization: ['overview', 'requests', 'contributions', 'c', 'distribution', 'impact', 'profile', 'install', 'r'],
+  organization: ['overview', 'requests', 'contributions', 'c', 'distribution', 'volunteers', 'impact', 'profile', 'install', 'r'],
   volunteer: ['tasks', 'explore', 'r', 'profile', 'install'],
   admin: ['admin', 'verification', 'issues', 'c', 'profile', 'install', 'r', 'impact'],
 }
@@ -50,13 +54,32 @@ export default function App() {
   }, [a])
 
   if (a === 'app') {
-    if (b === 'welcome' || !session) {
-      if (b !== 'welcome' && !session) {
-        const next = '/' + segments.join('/')
-        queueMicrotask(() => navigate(`/app/welcome?next=${encodeURIComponent(next)}`, { replace: true }))
+    if (b === 'join') return <Register query={query} />
+    if (b === 'welcome') return <Welcome query={query} />
+    if (!session) {
+      // Guests explore live needs, request details and impact inside the app; any action asks them to log in or join.
+      if (!b) {
+        queueMicrotask(() => navigate('/app/explore', { replace: true }))
         return null
       }
-      return <Welcome query={query} />
+      if (GUEST.includes(b) && !(b === 'r' && d === 'give')) {
+        let guestPage
+        if (b === 'explore') guestPage = <DonorExplore />
+        else if (b === 'r' && c) guestPage = (
+          <AppPage title="Meal request" back="/app/explore" wide>
+            <RequestView id={c} base="/app" />
+          </AppPage>
+        )
+        else guestPage = (
+          <AppPage title="Impact" subtitle="Only meals confirmed with a handover code count as delivered." wide>
+            <ImpactView />
+          </AppPage>
+        )
+        return <AppShell section={b}>{guestPage}</AppShell>
+      }
+      const next = '/' + segments.join('/')
+      queueMicrotask(() => navigate(`/app/welcome?next=${encodeURIComponent(next)}`, { replace: true }))
+      return null
     }
     if (!b || !ALLOWED[session.role].includes(b)) {
       queueMicrotask(() => navigate(HOME_FOR[session.role], { replace: true }))
@@ -86,6 +109,7 @@ export default function App() {
     else if (b === 'requests') page = <OrgRequests />
     else if (b === 'contributions') page = <OrgContributions query={query} />
     else if (b === 'distribution') page = <Distribution />
+    else if (b === 'volunteers') page = <OrgVolunteers />
     else if (b === 'tasks' && c) page = <TaskDetail key={c} id={c} />
     else if (b === 'tasks') page = <VolunteerTasks />
     else if (b === 'admin') page = <AdminOverview />

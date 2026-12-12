@@ -1,7 +1,35 @@
 // DEMONSTRATION DATA — fictional organizations, people and activity. Nothing here is a real partnership or real impact.
 import type { AppState, Contribution, ContributionEvent, ContributionStatus, MealRequest, Role, VolunteerTask } from './types.ts'
 
-export const STATE_VERSION = 5
+export const STATE_VERSION = 6
+
+/** Published demo credentials for judges (also shown on the sign-in screen). */
+export const DEMO_PASSWORD = 'sufra-demo'
+export const DEMO_LOGINS: { email: string; role: Role; actorId: string; label: string }[] = [
+  { email: 'ayesha@demo.sufra', role: 'donor', actorId: 'don_ayesha', label: 'Ayesha Khan · home cook' },
+  { email: 'daastan@demo.sufra', role: 'donor', actorId: 'don_daastan', label: 'Daastan Kitchen · restaurant' },
+  { email: 'noor@demo.sufra', role: 'donor', actorId: 'don_noor', label: 'Noor Caterers · caterer' },
+  { email: 'hamid@demo.sufra', role: 'donor', actorId: 'don_hamid', label: 'Hamid & Sons · business' },
+  { email: 'alnoor@demo.sufra', role: 'organization', actorId: 'org_alnoor', label: 'Al-Noor Community Masjid · verified' },
+  { email: 'madina@demo.sufra', role: 'organization', actorId: 'org_madina', label: 'Madina Welfare Kitchen · verified' },
+  { email: 'rahma@demo.sufra', role: 'organization', actorId: 'org_rahma', label: 'Rahma Food Trust · verified' },
+  { email: 'ummah@demo.sufra', role: 'organization', actorId: 'org_ummah', label: 'Ummah Youth Collective · pending review' },
+  { email: 'barakah@demo.sufra', role: 'organization', actorId: 'org_barakah', label: 'Barakah Street Helpers · declined' },
+  { email: 'usman@demo.sufra', role: 'volunteer', actorId: 'vol_usman', label: 'Usman Tariq · motorbike' },
+  { email: 'sana@demo.sufra', role: 'volunteer', actorId: 'vol_sana', label: 'Sana Malik · car' },
+  { email: 'zainab@demo.sufra', role: 'volunteer', actorId: 'vol_zainab', label: 'Zainab Hussain · awaiting approval' },
+  { email: 'fatima@demo.sufra', role: 'admin', actorId: 'adm_fatima', label: 'Fatima Shah · Sufra team' },
+]
+
+/** Demo-grade hash (FNV-1a) so plain passwords are never stored. Production uses Supabase Auth. */
+export function hashPassword(pw: string): string {
+  let h = 0x811c9dc5
+  for (let i = 0; i < pw.length; i++) {
+    h ^= pw.charCodeAt(i)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return 'fnv1a:' + h.toString(16).padStart(8, '0')
+}
 
 export function isoDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -314,7 +342,7 @@ export function seedState(): AppState {
       { id: 'org_alnoor', name: 'Al-Noor Community Masjid', kind: 'Masjid', area: 'G-9, Islamabad', verification: 'verified', verifiedNote: 'Sample verification: registration and committee contact checked by the Sufra team.', about: 'Runs a nightly iftar table near the markaz for workers, travellers and neighbours, and a larger Jumu’ah iftar each week.', servesSince: '2016', coordinator: 'Hamza Siddiqui', tone: '#1F5D4E', isDemo: true },
       { id: 'org_madina', name: 'Madina Welfare Kitchen', kind: 'Community kitchen', area: 'I-8, Islamabad', verification: 'verified', verifiedNote: 'Sample verification: kitchen visit and committee contact checked by the Sufra team.', about: 'A community kitchen serving hot iftar to families from the surrounding sectors, plus a children’s iftar on weekends.', servesSince: '2012', coordinator: 'Nadia Rahman', tone: '#9A4A22', isDemo: true },
       { id: 'org_rahma', name: 'Rahma Food Trust', kind: 'Charity', area: 'Saddar, Rawalpindi', verification: 'verified', verifiedNote: 'Sample verification: charity registration and office checked by the Sufra team.', about: 'Volunteer-led trust handing out dates, water and packed meals at busy transit points before maghrib.', servesSince: '2019', coordinator: 'Mariam Qureshi', tone: '#2B4C7E', isDemo: true },
-      { id: 'org_ummah', name: 'Ummah Youth Collective', kind: 'Charity', area: 'F-11, Islamabad', verification: 'pending', verifiedNote: 'Documents submitted — awaiting review by the Sufra team. Requests stay hidden from donors until verified.', about: 'Student volunteers organizing iftar for hostel residents during exam season.', servesSince: '2025', coordinator: 'Bilal Ahmed', tone: '#6B4E9B', isDemo: true },
+      { id: 'org_ummah', name: 'Ummah Youth Collective', kind: 'Charity', area: 'F-11, Islamabad', verification: 'pending', verifiedNote: 'Documents submitted — awaiting review by the Sufra team. Requests stay hidden from donors until verified.', about: 'Student volunteers organizing iftar for hostel residents during exam season.', servesSince: '2025', coordinator: 'Bilal Ahmed', tone: '#6B4E9B', isDemo: true, contactPhone: '+92 300 0000000 (sample)', regNumber: 'Student society, no registration number', submittedAt: ago(60 * 20), documents: [{ id: 'doc_u1', kind: 'Letter on letterhead', fileName: 'university-society-letter.pdf', sizeKb: 214, uploadedAt: ago(60 * 20) }, { id: 'doc_u2', kind: 'Premises photo', fileName: 'hostel-common-kitchen.jpg', sizeKb: 1180, uploadedAt: ago(60 * 20) }] },
       { id: 'org_barakah', name: 'Barakah Street Helpers', kind: 'Charity', area: 'Pirwadhai, Rawalpindi', verification: 'declined', verifiedNote: 'The registration number provided could not be matched. Upload a registration certificate or a letter from a verified masjid to reapply.', about: 'Informal group distributing food near the bus terminal.', servesSince: '2024', coordinator: 'Kamran Ali', tone: '#7A2E1F', isDemo: true },
     ],
     donors: [
@@ -324,10 +352,12 @@ export function seedState(): AppState {
       { id: 'don_hamid', name: 'Hamid & Sons Traders', kind: 'Business', area: 'I-9, Islamabad', about: 'Local business sponsoring meals for staff and neighbours' },
     ],
     volunteers: [
-      { id: 'vol_usman', name: 'Usman Tariq', area: 'G-10, Islamabad', transport: 'Motorbike' },
-      { id: 'vol_sana', name: 'Sana Malik', area: 'F-8, Islamabad', transport: 'Car' },
+      { id: 'vol_usman', name: 'Usman Tariq', area: 'G-10, Islamabad', transport: 'Motorbike', availability: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Before iftar (4–7 PM)'], memberships: [{ orgId: 'org_alnoor', status: 'approved', at: ago(60 * 24 * 6) }, { orgId: 'org_madina', status: 'approved', at: ago(60 * 24 * 5) }, { orgId: 'org_rahma', status: 'approved', at: ago(60 * 24 * 5) }] },
+      { id: 'vol_sana', name: 'Sana Malik', area: 'F-8, Islamabad', transport: 'Car', availability: ['Fri', 'Sat', 'Sun', 'Afternoon (1–4 PM)', 'Before iftar (4–7 PM)'], memberships: [{ orgId: 'org_alnoor', status: 'approved', at: ago(60 * 24 * 4) }, { orgId: 'org_madina', status: 'approved', at: ago(60 * 24 * 4) }, { orgId: 'org_rahma', status: 'approved', at: ago(60 * 24 * 4) }] },
+      { id: 'vol_zainab', name: 'Zainab Hussain', area: 'G-9, Islamabad', transport: 'On foot', availability: ['Sat', 'Sun', 'Before iftar (4–7 PM)'], memberships: [{ orgId: 'org_alnoor', status: 'pending', at: ago(90) }] },
     ],
     admins: [{ id: 'adm_fatima', name: 'Fatima Shah', title: 'Sufra operations' }],
+    accounts: DEMO_LOGINS.map((d, i) => ({ id: `acc_${i}`, email: d.email, passwordHash: hashPassword(DEMO_PASSWORD), role: d.role, actorId: d.actorId, createdAt: ago(60 * 24 * 10), isDemo: true })),
     requests,
     contributions,
     tasks,

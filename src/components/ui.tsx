@@ -34,7 +34,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 type Variant = 'primary' | 'give' | 'secondary' | 'ghost' | 'danger' | 'inverse' | 'quiet'
 type Size = 'sm' | 'md' | 'lg'
 const btnBase =
-  'relative inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 whitespace-nowrap'
+  'font-display tracking-[-0.01em] relative inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 whitespace-nowrap'
 const btnSize: Record<Size, string> = { sm: 'min-h-10 px-3.5 text-sm', md: 'min-h-11 px-5 text-[15px]', lg: 'min-h-13 px-6 text-base' }
 const btnVar: Record<Variant, string> = {
   primary: 'bg-green text-white hover:bg-evergreen shadow-[inset_0_-2px_0_rgb(0_0_0/0.15)]',
@@ -189,13 +189,13 @@ export function MealMeter({ p, size = 'md', legend = true, unit = 'meals' }: { p
       <div role="img" aria-label={label} className={cx('flex w-full overflow-hidden rounded-full bg-sunken', size === 'sm' ? 'h-2' : size === 'lg' ? 'h-4' : 'h-3')}>
         <span className="bg-evergreen transition-[width] duration-700 ease-out" style={{ width: pct(p.delivered) }} />
         <span className="bg-green-600 transition-[width] duration-700 ease-out" style={{ width: pct(p.accepted) }} />
-        <span className="hatch transition-[width] duration-700 ease-out" style={{ width: pct(p.awaitingReview) }} />
+        <span className="bg-green/35 transition-[width] duration-700 ease-out" style={{ width: pct(p.awaitingReview) }} />
       </div>
       {legend && (
         <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 t-caption" aria-hidden>
           <Key swatch="bg-evergreen" label="Received" n={p.delivered} />
           <Key swatch="bg-green-600" label="Accepted" n={p.accepted} />
-          <Key swatch="hatch" label="Awaiting review" n={p.awaitingReview} />
+          <Key swatch="bg-green/35" label="Awaiting review" n={p.awaitingReview} />
           <Key swatch="bg-sunken ring-1 ring-line-strong" label="Still needed" n={p.remaining} />
         </ul>
       )}
@@ -223,23 +223,23 @@ export function PlateTable({ p, per, compact, onDark }: { p: RequestProgress; pe
     return 'empty'
   })
   return (
-    <figure className={cx('rounded-[22px] p-3 sm:p-4', onDark ? 'bg-white/6 ring-1 ring-white/10' : 'bg-[#EFE3C8] shadow-[inset_0_0_0_6px_#E6D4AA]')}>
-      <div className={cx('grid gap-1.5 sm:gap-2', compact ? 'grid-cols-10' : 'grid-cols-[repeat(auto-fill,minmax(26px,1fr))]')} aria-hidden>
+    <figure className={cx('rounded-[22px] p-3 sm:p-4', onDark ? 'bg-white/6 ring-1 ring-white/10' : 'bg-green-soft/60 ring-1 ring-green/10')}>
+      <div className={cx('grid gap-1.5 sm:gap-2', compact ? 'grid-cols-10' : 'grid-cols-[repeat(auto-fill,minmax(22px,1fr))]')} aria-hidden>
         {plates.map((s, i) => (
           <span
             key={i}
             className={cx(
               'aspect-square rounded-full transition-all duration-500',
-              s === 'received' && 'bg-[radial-gradient(circle_at_45%_40%,#F6E2B5_0_38%,#D9A24E_39%_56%,#fff_57%)] shadow-[0_2px_0_#d3bf92]',
-              s === 'accepted' && 'bg-[radial-gradient(circle_at_45%_40%,#F6E2B5_0_38%,#2A7563_39%_56%,#fff_57%)] shadow-[0_2px_0_#d3bf92]',
-              s === 'pending' && 'bg-white ring-2 ring-amber ring-inset',
-              s === 'empty' && (onDark ? 'border-2 border-dashed border-white/25' : 'border-2 border-dashed border-[#C9B68A]'),
+              s === 'received' && (onDark ? 'bg-on-dark' : 'bg-evergreen'),
+              s === 'accepted' && (onDark ? 'bg-[#7fc6b3]' : 'bg-green'),
+              s === 'pending' && (onDark ? 'ring-2 ring-inset ring-[#7fc6b3]' : 'bg-white ring-2 ring-inset ring-green'),
+              s === 'empty' && (onDark ? 'border-2 border-dashed border-amber/70' : 'border-2 border-dashed border-amber-strong/80 bg-white'),
             )}
             style={{ transitionDelay: `${Math.min(i * 12, 400)}ms` }}
           />
         ))}
       </div>
-      <figcaption className={cx('mt-2.5 t-caption', onDark && 'text-on-dark-2')}>Each plate is {step} meals.</figcaption>
+      <figcaption className={cx('mt-2.5 t-caption', onDark && 'text-on-dark-2')}>Each place is {step} meals · filled: accepted · ring: pledged · dashed: still needed.</figcaption>
     </figure>
   )
 }

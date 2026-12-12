@@ -1,5 +1,6 @@
+import { VolunteerMemberships } from './volunteers.tsx'
 import { useState } from 'react'
-import { Bike, MapPin, Lock, Check, Undo2, ShieldCheck, ShieldX, AlertOctagon, Building2, Users, Inbox, ArrowRight } from 'lucide-react'
+import { Bike, MapPin, Lock, Check, Undo2, ShieldCheck, ShieldX, AlertOctagon, Building2, Users, Inbox, ArrowRight, FileCheck2 } from 'lucide-react'
 import { useMutation, useStore, useSession } from '../lib/store.tsx'
 import { progressOf, resolveIssue, setVerification, taskAct, type TaskAction } from '../lib/domain.ts'
 import { todayIso } from '../lib/seed.ts'
@@ -14,12 +15,14 @@ export function VolunteerTasks() {
   const { state } = useStore()
   const { session, name } = useSession()
   const [tab, setTab] = useState<'available' | 'mine'>('available')
-  const available = state.tasks.filter((t) => t.status === 'open')
+  const okOrgs = new Set((state.volunteers.find((v) => v.id === session!.actorId)?.memberships ?? []).filter((m) => m.status === 'approved').map((m) => m.orgId))
+  const available = state.tasks.filter((t) => t.status === 'open' && okOrgs.has(t.orgId))
   const mine = state.tasks.filter((t) => t.volunteerId === session!.actorId && t.status !== 'cancelled')
   const list = tab === 'available' ? available : mine
   const vol = state.volunteers.find((v) => v.id === session!.actorId)!
   return (
     <AppPage title="Collection tasks" subtitle={`${name} · ${vol.transport} · ${vol.area}`} wide>
+      <VolunteerMemberships />
       <div role="tablist" aria-label="Tasks" className="mb-5 inline-flex rounded-full bg-sunken p-1">
         {(
           [
@@ -227,9 +230,24 @@ export function AdminVerification() {
                 </div>
               </div>
               <p className="mt-3 t-small text-ink-2">{o.about}</p>
-              <div className="mt-3 rounded-2xl bg-sunken p-3 t-small">
-                <b>Submitted:</b> student society letter (sample document) · {state.requests.filter((r) => r.orgId === o.id).length} request(s) held
-              </div>
+              <dl className="mt-3 grid gap-1.5 rounded-2xl bg-sunken p-3 t-small">
+                <div><dt className="inline font-semibold">Contact: </dt><dd className="inline">{o.coordinator}{o.contactPhone ? ` · ${o.contactPhone}` : ''}</dd></div>
+                <div><dt className="inline font-semibold">Registration: </dt><dd className="inline">{o.regNumber || 'Not provided'}</dd></div>
+                <div><dt className="inline font-semibold">Serving since: </dt><dd className="inline">{o.servesSince}</dd></div>
+                <div>
+                  <dt className="font-semibold">Documents</dt>
+                  <dd>
+                    {o.documents?.length ? (
+                      <ul className="mt-1 grid gap-1">
+                        {o.documents.map((d) => (
+                          <li key={d.id} className="flex items-center gap-2"><FileCheck2 className="size-4 shrink-0 text-green" aria-hidden /> {d.kind}: {d.fileName} <span className="t-caption">({d.sizeKb >= 1024 ? `${(d.sizeKb / 1024).toFixed(1)} MB` : `${d.sizeKb} KB`})</span></li>
+                        ))}
+                      </ul>
+                    ) : 'None uploaded'}
+                  </dd>
+                </div>
+                <div><dt className="inline font-semibold">Held requests: </dt><dd className="inline">{state.requests.filter((r) => r.orgId === o.id).length}</dd></div>
+              </dl>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button onClick={() => { setDecide({ id: o.id, d: 'verified' }); setNote('') }}>
                   <ShieldCheck className="size-4.5" aria-hidden /> Verify

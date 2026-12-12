@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import {
   Home,
+  KeyRound,
   Compass,
   HandHeart,
   HeartHandshake,
@@ -8,7 +9,6 @@ import {
   LayoutDashboard,
   ClipboardList,
   Inbox,
-  Truck,
   Bike,
   ListChecks,
   ShieldCheck,
@@ -31,7 +31,13 @@ type Tab = { to: string; label: string; icon: typeof Home; match: string[]; badg
 export function useTabs(): Tab[] {
   const { session, state } = useStore()
   const today = todayIso()
-  if (!session) return []
+  if (!session)
+    return [
+      { to: '/app/explore', label: 'Needs', icon: Compass, match: ['explore', 'r'] },
+      { to: '/app/impact', label: 'Impact', icon: HeartHandshake, match: ['impact'] },
+      { to: '/app/welcome', label: 'Log in', icon: KeyRound, match: ['welcome'] },
+      { to: '/app/welcome?mode=join', label: 'Join', icon: UserRound, match: ['join'] },
+    ]
   const id = session.actorId
   if (session.role === 'donor') {
     const act = state.contributions.filter((c) => {
@@ -51,16 +57,19 @@ export function useTabs(): Tab[] {
     const reqIds = new Set(state.requests.filter((r) => r.orgId === id).map((r) => r.id))
     const review = state.contributions.filter((c) => reqIds.has(c.requestId) && (c.status === 'pending' || c.status === 'clarification')).length
     const overdue = state.requests.filter((r) => reqIds.has(r.id)).reduce((n, r) => n + progressOf(state, r, today).overdueHandovers, 0)
+    const volApps = state.volunteers.filter((v) => v.memberships?.some((m) => m.orgId === id && m.status === 'pending')).length
     return [
       { to: '/app/overview', label: 'Overview', icon: LayoutDashboard, match: ['overview'] },
       { to: '/app/requests', label: 'Requests', icon: ClipboardList, match: ['requests'] },
       { to: '/app/contributions', label: 'Contributions', icon: Inbox, match: ['contributions', 'c'], badge: review + overdue },
-      { to: '/app/distribution', label: 'Distribution', icon: Truck, match: ['distribution'] },
+      { to: '/app/volunteers', label: 'Volunteers', icon: Bike, match: ['volunteers', 'distribution'], badge: volApps },
       { to: '/app/profile', label: 'Profile', icon: UserRound, match: ['profile', 'install'] },
     ]
   }
   if (session.role === 'volunteer') {
-    const openTasks = state.tasks.filter((t) => t.status === 'open').length
+    const vol = state.volunteers.find((v) => v.id === id)
+    const ok = new Set((vol?.memberships ?? []).filter((m) => m.status === 'approved').map((m) => m.orgId))
+    const openTasks = state.tasks.filter((t) => t.status === 'open' && ok.has(t.orgId)).length
     return [
       { to: '/app/tasks', label: 'Tasks', icon: Bike, match: ['tasks'], badge: openTasks },
       { to: '/app/explore', label: 'Explore', icon: Compass, match: ['explore', 'r'] },
@@ -105,6 +114,13 @@ export function AppShell({ section, children }: { section: string; children: Rea
               <span className="block t-caption !text-on-dark-2">{ROLE_LABEL[session.role]}{org ? ` · ${org.verification === 'verified' ? 'Verified' : org.verification === 'pending' ? 'Verification pending' : 'Verification declined'}` : ''}</span>
             </span>
           </a>
+        )}
+        {!session && (
+          <div className="mx-4 grid gap-2 rounded-2xl bg-white/7 p-3 ring-1 ring-white/10">
+            <p className="t-small !text-on-dark-2">You’re browsing as a guest. Log in or join to pledge meals, volunteer or post needs.</p>
+            <a href={href('/app/welcome?mode=join')} className="inline-flex min-h-11 items-center justify-center rounded-full bg-amber px-4 font-display font-semibold text-ink hover:bg-amber-strong">Create an account</a>
+            <a href={href('/app/welcome')} className="inline-flex min-h-11 items-center justify-center rounded-full px-4 font-semibold text-on-dark ring-1 ring-white/25 hover:bg-white/8">Log in</a>
+          </div>
         )}
         <nav aria-label="App" className="mt-5 flex-1 px-3">
           <ul className="grid gap-1">

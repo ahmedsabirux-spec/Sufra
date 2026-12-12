@@ -26,28 +26,27 @@ import {
 import type { ContributionStatus } from '../lib/types.ts'
 
 const COLORS: [string, string, string, string][] = [
-  ['Evergreen', '#153B33', 'Structure, app chrome, inverse bands', '11.1:1 with cream text'],
-  ['Primary green', '#1F5D4E', 'Primary buttons, links, selected states', '6.9:1 on canvas'],
-  ['Amber', '#E8A94A', 'Giving actions, highlights (ink text only)', '7.0:1 with ink text'],
-  ['Clay', '#9A4A22', 'Food warmth, eyebrows, urgency', '5.6:1 on canvas'],
-  ['Canvas', '#F7F3E8', 'Page background', '—'],
-  ['Surface', '#FFFDF8', 'Cards and panels', '—'],
-  ['Sunken', '#EFE8D6', 'Tracks, chips, inactive tabs', '—'],
-  ['Ink', '#252B28', 'Primary text', '13.0:1 on canvas'],
-  ['Ink 2', '#4D5651', 'Secondary text', '6.9:1 on canvas'],
-  ['Ink 3', '#5E6762', 'Metadata, captions', '5.3:1 on canvas'],
-  ['Success', '#1E6B45', 'Received, verified actions', '5.5:1 on its tint'],
+  ['Deep green', '#0B3A30', 'Headings, dark bands, received meals', '11.7:1 on canvas'],
+  ['Sufra green', '#0E5A4A', 'Brand, primary buttons, accepted meals', '7.6:1 on canvas · white on it 8.1:1'],
+  ['Saffron', '#F2A516', 'Still needed, the main action (ink text only)', '8.1:1 with ink text'],
+  ['Date brown', '#5B3423', 'Organization and handover moments', '10.0:1 on canvas'],
+  ['Canvas', '#F5F7F6', 'Page background', '—'],
+  ['Surface', '#FFFFFF', 'Cards and panels', '—'],
+  ['Sunken', '#ECF0EE', 'Tracks, chips, inactive tabs', '—'],
+  ['Ink', '#14201C', 'Primary text', '15.6:1 on canvas'],
+  ['Ink 2', '#3C4743', 'Secondary text', '9.0:1 on canvas'],
+  ['Ink 3', '#56615C', 'Metadata, captions', '6.0:1 on canvas'],
   ['Warning', '#8F4F00', 'Food-safety warnings, pending verification', '5.7:1 on its tint'],
   ['Danger', '#A23B2A', 'Declined, not received, destructive', '5.6:1 on its tint'],
   ['Info', '#2B4C7E', 'Questions, information', '7.4:1 on its tint'],
 ]
 
 const TYPE: [string, string, string][] = [
-  ['t-display', 'Display — website hero', 'Fraunces 500 · 44–96px · SOFT 100'],
-  ['t-hero', 'Hero — website section', 'Fraunces 500 · 36–64px'],
-  ['t-h1', 'H1 — page title', 'Fraunces 600 · 28–40px'],
-  ['t-h2', 'H2 — section heading', 'Fraunces 600 · 22–28px'],
-  ['t-h3', 'H3 — card title', 'Fraunces 600 · 20px'],
+  ['t-display', 'Display — website hero', 'Gabarito 500 · 44–96px · SOFT 100'],
+  ['t-hero', 'Hero — website section', 'Gabarito 500 · 36–64px'],
+  ['t-h1', 'H1 — page title', 'Gabarito 800 · 28–40px'],
+  ['t-h2', 'H2 — section heading', 'Gabarito 800 · 22–28px'],
+  ['t-h3', 'H3 — card title', 'Gabarito 800 · 20px'],
   ['t-title', 'Title — list item / UI title', 'Inter 600 · 17px'],
   ['t-body', 'Body — reading text at 16px with 1.6 line height', 'Inter 400 · 16px'],
   ['t-small', 'Small — supporting copy', 'Inter 400 · 14px'],
@@ -70,9 +69,9 @@ export default function DesignSystem() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8 lg:py-14">
       <p className="t-eyebrow">Design system</p>
-      <h1 className="mt-2 t-hero text-evergreen">Shared Table</h1>
+      <h1 className="mt-2 t-hero text-evergreen">The Spread</h1>
       <p className="mt-4 max-w-2xl t-lead text-ink-2">
-        Sufra’s visual language: a request is a table being set, and donors fill its plates. Editorial and warm on the website, calm and dense in the app. Every component on this page is the live one used in the product.
+        Sufra’s visual language, The Spread: a sufra cloth seen from above, filling place by place as meals are pledged, accepted and confirmed at the door. The logo and every progress indicator are the same grid. Every component on this page is the live one used in the product.
       </p>
 
       <Section id="direction" title="Direction">
@@ -120,12 +119,12 @@ export default function DesignSystem() {
           ))}
           <div className="grid gap-1 p-4 md:grid-cols-[1fr_260px] md:items-baseline">
             <p className="t-metric text-5xl text-evergreen">1,240</p>
-            <p className="font-mono text-xs text-ink-3">.t-metric · Fraunces 600 · tabular lining numerals</p>
+            <p className="font-mono text-xs text-ink-3">.t-metric · Gabarito 800 · tabular lining numerals</p>
           </div>
           <div className="grid gap-1 p-4 md:grid-cols-[1fr_260px] md:items-baseline" lang="ur" dir="rtl">
             <p className="font-urdu text-3xl leading-[2.1] text-evergreen">ہر دسترخوان مل کر سجتا ہے</p>
             <p className="font-mono text-xs text-ink-3" dir="ltr">
-              Urdu · Noto Nastaliq Urdu · line-height 2.1 · RTL
+              Urdu · Gulzar headings, Noto Nastaliq Urdu text · line-height 2.1 · RTL
             </p>
           </div>
         </div>

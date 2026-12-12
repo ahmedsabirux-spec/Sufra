@@ -33,19 +33,33 @@ Every Ramadan, people want to give iftar meals, but organizations coordinate off
 - **Reach:** one coordinator can manage many donors per evening; any masjid or kitchen can join after verification. It works on any phone as an installable app, in English and Urdu, and keeps working on weak connections.
 - **Depth:** fewer wasted and missing meals each evening, safer food (allergen, cooking-time and storage checks with a 2-hour warning), and donors who know their meal reached someone.
 
-## How judges get in (no password)
-1. Open the live link → **Sign in** (or **Contribute meals**).
-2. Pick a role and a demo account: donor (Ayesha Khan), organization (Al-Noor Community Masjid), volunteer (Sana Malik) or Sufra team (Fatima Shah).
-3. Try the full loop: as Al-Noor post a need → as Ayesha pledge → as Al-Noor accept → confirm with the handover code → see impact.
-4. To start fresh: Profile → **Demo tools for judges** → **Reset demo data**. You can also simulate going offline there.
+## How judges get in
+No waiting for email or approval: every demo account is pre-verified. Password for all: **sufra-demo**
+
+| Role | Email | What to try |
+|---|---|---|
+| Donor | ayesha@demo.sufra | Pledge part of a need, see the handover code once accepted |
+| Organization | alnoor@demo.sufra | Post a need, accept pledges, confirm with the code, approve volunteers |
+| Organization (pending) | ummah@demo.sufra | See what an unverified organization can and can't do |
+| Volunteer | sana@demo.sufra | Take a collection task, mark picked up and dropped off |
+| Volunteer (awaiting approval) | zainab@demo.sufra | No tasks until Al-Noor approves |
+| Sufra team | fatima@demo.sufra | Review an organization's documents, verify or decline |
+
+The sign-in screen also lists every demo account as a one-tap button.
+
+Or start as a guest: the app opens on live needs. Pledging asks you to create an account, then returns you to the same request.
+
+New accounts work too: donors and volunteers sign up in one screen; organizations register in four steps (details, service area, documents, review) and wait for the Sufra team.
+
+To start fresh: Profile → **Demo tools for judges** → **Reset demo data**.
 
 All organizations, people and numbers are labelled sample data. No real recipients' identities or addresses are shown.
 
 ## Tools used
-Replit (hosting), Claude by Anthropic (design and code assistant), React 18, TypeScript, Vite, Tailwind CSS v4, lucide-react icons, Fontsource fonts (Fraunces, Inter, Noto Nastaliq Urdu), free-licence stock photos from Freepik, Playwright and axe-core (testing). No paid APIs; data stays in the browser for the demo.
+Replit (hosting), Claude by Anthropic (design and code assistant), React 18, TypeScript, Vite, Tailwind CSS v4, lucide-react icons, Fontsource fonts (Gabarito, Inter, Gulzar, Noto Nastaliq Urdu), free-licence stock photos from Freepik, Playwright and axe-core (testing). No paid APIs; data stays in the browser for the demo.
 
 ## What's next
-Real organization verification, SMS/WhatsApp notifications for handover codes, and a shared backend so pledges sync across devices.
+Move accounts and data to Supabase (auth, Postgres with row-level security, private document storage) so everything syncs across devices; email and push notifications; a store release for Android and iOS.
 
 ## Live link
 <paste after deploying>

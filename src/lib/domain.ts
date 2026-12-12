@@ -674,6 +674,8 @@ export function taskAct(state: AppState, taskId: string, action: TaskAction, rol
     case 'accept':
       if (role !== 'volunteer') throw bad()
       if (t.status !== 'open') throw new DomainError('Another volunteer just took this task.', 'conflict')
+      if (!state.volunteers.find((v) => v.id === actorId)?.memberships?.some((m) => m.orgId === t.orgId && m.status === 'approved'))
+        throw new DomainError('Only volunteers approved by this organization can take its tasks.')
       status = 'assigned'
       volunteerId = actorId
       break

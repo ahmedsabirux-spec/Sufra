@@ -66,6 +66,10 @@ Messages, reschedules, volunteer updates, failed code attempts, edits to the req
 
 **Capacity:** pending, clarification and accepted pledges hold their full quantity. A completed pledge holds only what was received. Declined, cancelled and not-received pledges release everything they held.
 
+## Brand v3: "The Spread" (current)
+
+The logo is a sufra cloth seen from above with six places: five set, one open (a saffron ring). The same grid is the progress indicator on every request: filled places are accepted meals, rings are pledged, dashed places are still needed. Colour: Sufra green #0E5A4A, saffron #F2A516 (only what is still needed and the main action), date brown #5B3423, white surfaces and grey neutrals. Type: Gabarito for headings, numbers and buttons; Inter for reading; Gulzar and Noto Nastaliq Urdu for Urdu. Sections 4 and 5 below record the v2 direction it replaced.
+
 ## 4. Two visual directions
 
 ![Direction boards](directions/directions.jpg)
