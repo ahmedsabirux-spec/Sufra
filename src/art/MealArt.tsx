@@ -3,7 +3,7 @@ import type React from 'react'
 // food colours from the brand palette. Every image slot goes through <Art>; drop licensed photos into PHOTOS to replace.
 import type { MealType } from '../lib/types.ts'
 import { useState } from 'react'
-import { PHOTOS, PHOTO_ALT } from './photos.ts'
+import { PHOTOS, PHOTO_ALT, PHOTO_POSITION } from './photos.ts'
 
 export type ArtKind = 'box' | 'dates' | 'deg' | 'fruit' | 'kitchen' | 'volunteer' | 'handover' | 'table'
 
@@ -48,7 +48,7 @@ export function Art({ kind, className = '', alt, decorative, rounded = true }: {
         className={`art-photo h-full w-full object-cover ${rounded ? '' : ''} ${className}`}
         loading="lazy"
         decoding="async"
-        referrerPolicy="no-referrer"
+        style={{ objectPosition: PHOTO_POSITION[kind] }}
         onError={() => setFailed(true)}
       />
     )
