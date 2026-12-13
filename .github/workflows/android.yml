@@ -1,0 +1,56 @@
+# Builds the Android app (Sufra.apk) on every push to main and publishes it as a GitHub Release.
+# Download link that always points to the newest build:
+#   https://github.com/<owner>/<repo>/releases/latest/download/Sufra.apk
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install, test and build the web app
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Copy the web build into the Android project
+        run: npx cap sync android
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Sufra.apk
+
+      - name: Publish as a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Sufra Android build ${{ github.run_number }}
+          make_latest: true
+          files: Sufra.apk
+          body: |
+            Android build of Sufra from commit ${{ github.sha }}.
+            Install: download Sufra.apk on an Android phone, open it, and allow "Install unknown apps" when asked.
+            All organizations, people and numbers in the app are demonstration data.

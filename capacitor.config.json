@@ -1,0 +1,6 @@
+{
+  "appId": "org.sufra.app",
+  "appName": "Sufra",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#F5F7F6" }
+}

@@ -15,11 +15,20 @@ Only confirmed meals count as impact.
 | App (installable PWA) | `#/app`: separate experiences for **donors**, **organizations**, **volunteers** and the **Sufra team** |
 | Docs | [`docs/AUDIT.md`](docs/AUDIT.md) (v1 audit, v1→v2 comparison, issue list) · [`docs/PRODUCT_AND_DESIGN.md`](docs/PRODUCT_AND_DESIGN.md) (personas, IA, states, directions, design system) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) · [`docs/SUBMISSION.md`](docs/SUBMISSION.md) (form copy and checklist) |
 
+## Get it
+
+| | |
+|---|---|
+| **Web** | Netlify deployment of this repo (open on any phone or laptop; "Add to Home Screen" installs it as an app) |
+| **Android** | [Download Sufra.apk](https://github.com/ahmedsabirux-spec/Sufra/releases/latest/download/Sufra.apk): built automatically from `main` by GitHub Actions. On the phone, open the file and allow "Install unknown apps" when asked. |
+| **Source** | This repository |
+
 ## Try it (judges)
 
-Open the site, then use **Sign in** or **Contribute meals** and pick a role and a demo account.
-- No passwords, OTPs or approval waits.
-- Switch account any time under **Profile → Switch demo account**.
+Open the site or the Android app, tap **Log in**, and pick any account under **Demo accounts for judges**. One tap signs you in.
+- Every demo account uses the password `sufra-demo`. No email verification, OTP or approval waits.
+- You can also browse needs as a guest, or create your own donor, volunteer or organization account.
+- Switch account any time under **Profile → Log in as another account**.
 - Tip: open two tabs, one as **Al-Noor Community Masjid** and one as **Ayesha Khan**. Changes sync between them.
 
 | Role | Account | Shows |
@@ -28,7 +37,7 @@ Open the site, then use **Sign in** or **Contribute meals** and pick a role and 
 | Organization | **Al-Noor Community Masjid** (verified) · Madina · Rahma | Action queue, 5-step request wizard, review/accept/decline/ask, code confirmation, partial receipt, not received, volunteers, edit/close/cancel |
 | Organization | Ummah Youth Collective | **Verification pending**: requests are held from donors |
 | Organization | Barakah Street Helpers | **Verification declined**: publishing is blocked |
-| Volunteer | Usman Tariq · Sana Malik | Available tasks, accept, picked up, dropped off |
+| Volunteer | Usman Tariq · Sana Malik (approved) · Zainab (waiting for approval) | Available tasks from approved organizations, accept, picked up, dropped off, availability |
 | Sufra team | Fatima Shah | Verification queue, open issues (a seeded delivery dispute), platform overview |
 
 **Main scenario (about 3 minutes)**
@@ -57,10 +66,10 @@ Open the site, then use **Sign in** or **Contribute meals** and pick a role and 
   - All organizations, people and numbers are **fictional**, labelled "Sample", and there's a banner on every page.
   - The impact page separates sample data, data you created in this browser, and real-world verified meals, which are **0**.
 - **Not real:**
-  - authentication (demo account picker);
+  - authentication: accounts and passwords are stored in this browser only (no server yet);
   - organization document review (sample states);
   - notifications (shown in the app only);
-  - photography (an original illustration set fills every image slot; licensed photos can be dropped into `src/art/photos.ts`).
+  - photography: licensed Freepik photos, bundled in `src/assets/photos/` and credited in the footer; they illustrate meal types, not real organizations.
 - **Urdu:** covers navigation, hero, calls to action, statuses and meal cards. Forms and operational screens are still in English.
 
 ## Run
@@ -68,14 +77,18 @@ Open the site, then use **Sign in** or **Contribute meals** and pick a role and 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 31 domain + backend checks (Node 22+)
+npm test         # 35 domain, account and backend checks (Node 22+)
 npm run build    # static site + PWA in dist/
 ```
 
-**Replit:**
-- Set Run to `npm run dev`.
-- Deploy as a **Static** deployment: build command `npm run build`, public directory `dist`.
-- HTTPS on the deployed URL enables installation ("Add to Home Screen") and the service worker.
+**Netlify:** *Add new site → Import an existing project → GitHub → Sufra*. `netlify.toml` sets the build (`npm run build`, publish `dist`, Node 22), so just click **Deploy**. Every push to `main` redeploys.
+
+**Android:** the `android/` folder is a Capacitor project that wraps the same web build.
+- Every push to `main` runs `.github/workflows/android.yml`, which builds `Sufra.apk` and publishes it as the latest GitHub Release.
+- To build locally (needs Android Studio / JDK 21): `npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`.
+- The Android app opens straight into the app (`#/app`) rather than the marketing site.
+
+**Replit:** Run `npm run dev`; deploy as **Static** with build `npm run build` and public directory `dist`.
 
 ## Stack
 
@@ -91,3 +104,5 @@ Vite, React 18, TypeScript, Tailwind CSS v4, lucide-react and self-hosted Fontso
 | `src/app/` | Role-based app |
 | `src/art/` | Illustration set + photo manifest |
 | `public/` | Manifest, icons, service worker |
+| `android/` | Capacitor Android project (icons, splash) |
+| `netlify.toml`, `.github/workflows/` | Netlify build settings, Android APK build |

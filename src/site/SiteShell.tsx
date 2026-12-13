@@ -126,6 +126,12 @@ function SiteFooter() {
           <p className="mt-3 max-w-sm t-small">
             Sufra helps masjids, charities and community kitchens coordinate iftar meal donations, so food goes where it’s needed and everyone can see what arrived.
           </p>
+          <a
+            href="https://github.com/ahmedsabirux-spec/Sufra/releases/latest/download/Sufra.apk"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-amber px-5 font-display font-semibold text-ink hover:bg-amber-strong"
+          >
+            Get the Android app (APK)
+          </a>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {cols.map(([h, links]) => (
