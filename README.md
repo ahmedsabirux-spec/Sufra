@@ -38,7 +38,8 @@ Open the site or the Android app, tap **Log in**, and pick any account under **D
 | Organization | Ummah Youth Collective | **Verification pending**: requests are held from donors |
 | Organization | Barakah Street Helpers | **Verification declined**: publishing is blocked |
 | Volunteer | Usman Tariq · Sana Malik (approved) · Zainab (waiting for approval) | Available tasks from approved organizations, accept, picked up, dropped off, availability |
-| Sufra team | Fatima Shah | Verification queue, open issues (a seeded delivery dispute), platform overview |
+| Founder | **Ahmed Sabir** (`founder@demo.sufra`) | Every permission: everything the team does, plus **Manage**: pause or restore any account, open the app as any account (with a "Return to founder" bar), change any organization's verification, take down requests, decide volunteer applications, add team members |
+| Sufra operations | Fatima Shah | Verification queue, open issues (a seeded delivery dispute), platform overview |
 
 **Main scenario (about 3 minutes)**
 1. As **Al-Noor**, go to Requests → **New request** and create a request for 200 meals.
@@ -77,7 +78,7 @@ Open the site or the Android app, tap **Log in**, and pick any account under **D
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 35 domain, account and backend checks (Node 22+)
+npm test         # 38 domain, account and backend checks (Node 22+)
 npm run build    # static site + PWA in dist/
 ```
 

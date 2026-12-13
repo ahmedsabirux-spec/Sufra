@@ -1,3 +1,5 @@
+import { FounderManage } from './app/founder.tsx'
+import { isFounder } from './lib/founder.ts'
 import { useEffect } from 'react'
 import { useRoute, navigate } from './lib/router.tsx'
 import { useStore } from './lib/store.tsx'
@@ -42,12 +44,12 @@ const ALLOWED: Record<Role, string[]> = {
   donor: ['home', 'explore', 'r', 'giving', 'c', 'impact', 'profile', 'install'],
   organization: ['overview', 'requests', 'contributions', 'c', 'distribution', 'volunteers', 'impact', 'profile', 'install', 'r'],
   volunteer: ['tasks', 'explore', 'r', 'profile', 'install'],
-  admin: ['admin', 'verification', 'issues', 'c', 'profile', 'install', 'r', 'impact'],
+  admin: ['admin', 'manage', 'verification', 'issues', 'c', 'profile', 'install', 'r', 'impact'],
 }
 
 export default function App() {
   const { segments, query } = useRoute()
-  const { session } = useStore()
+  const { session, state } = useStore()
   const [a, b, c, d] = segments
   useEffect(() => {
     document.title = `Sufra — ${TITLES[a ?? ''] ?? 'Sufra'}`
@@ -113,6 +115,7 @@ export default function App() {
     else if (b === 'tasks' && c) page = <TaskDetail key={c} id={c} />
     else if (b === 'tasks') page = <VolunteerTasks />
     else if (b === 'admin') page = <AdminOverview />
+    else if (b === 'manage') page = isFounder(state, session) ? <FounderManage query={query} /> : <AdminOverview />
     else if (b === 'verification') page = <AdminVerification />
     else if (b === 'issues') page = <AdminIssues />
     else if (b === 'profile') page = <Profile />

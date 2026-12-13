@@ -35,6 +35,7 @@ function account(role: Role, actorId: string, c: { email: string; password: stri
 export function login(state: AppState, email: string, password: string): { role: Role; actorId: string } {
   const a = state.accounts.find((x) => x.email === email.trim().toLowerCase())
   if (!a || a.passwordHash !== hashPassword(password)) throw new DomainError('That email and password don’t match an account. Check both and try again.')
+  if (a.paused) throw new DomainError('This account is paused by the Sufra team. Email help@sufra.example to ask why.')
   return { role: a.role, actorId: a.actorId }
 }
 

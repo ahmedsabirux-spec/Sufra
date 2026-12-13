@@ -1,7 +1,7 @@
 // DEMONSTRATION DATA — fictional organizations, people and activity. Nothing here is a real partnership or real impact.
 import type { AppState, Contribution, ContributionEvent, ContributionStatus, MealRequest, Role, VolunteerTask } from './types.ts'
 
-export const STATE_VERSION = 6
+export const STATE_VERSION = 7
 
 /** Published demo credentials for judges (also shown on the sign-in screen). */
 export const DEMO_PASSWORD = 'sufra-demo'
@@ -18,7 +18,8 @@ export const DEMO_LOGINS: { email: string; role: Role; actorId: string; label: s
   { email: 'usman@demo.sufra', role: 'volunteer', actorId: 'vol_usman', label: 'Usman Tariq · motorbike' },
   { email: 'sana@demo.sufra', role: 'volunteer', actorId: 'vol_sana', label: 'Sana Malik · car' },
   { email: 'zainab@demo.sufra', role: 'volunteer', actorId: 'vol_zainab', label: 'Zainab Hussain · awaiting approval' },
-  { email: 'fatima@demo.sufra', role: 'admin', actorId: 'adm_fatima', label: 'Fatima Shah · Sufra team' },
+  { email: 'founder@demo.sufra', role: 'admin', actorId: 'adm_founder', label: 'Ahmed Sabir · Founder, all permissions' },
+  { email: 'fatima@demo.sufra', role: 'admin', actorId: 'adm_fatima', label: 'Fatima Shah · Sufra operations' },
 ]
 
 /** Demo-grade hash (FNV-1a) so plain passwords are never stored. Production uses Supabase Auth. */
@@ -356,7 +357,10 @@ export function seedState(): AppState {
       { id: 'vol_sana', name: 'Sana Malik', area: 'F-8, Islamabad', transport: 'Car', availability: ['Fri', 'Sat', 'Sun', 'Afternoon (1–4 PM)', 'Before iftar (4–7 PM)'], memberships: [{ orgId: 'org_alnoor', status: 'approved', at: ago(60 * 24 * 4) }, { orgId: 'org_madina', status: 'approved', at: ago(60 * 24 * 4) }, { orgId: 'org_rahma', status: 'approved', at: ago(60 * 24 * 4) }] },
       { id: 'vol_zainab', name: 'Zainab Hussain', area: 'G-9, Islamabad', transport: 'On foot', availability: ['Sat', 'Sun', 'Before iftar (4–7 PM)'], memberships: [{ orgId: 'org_alnoor', status: 'pending', at: ago(90) }] },
     ],
-    admins: [{ id: 'adm_fatima', name: 'Fatima Shah', title: 'Sufra operations' }],
+    admins: [
+      { id: 'adm_founder', name: 'Ahmed Sabir', title: 'Founder', level: 'founder' },
+      { id: 'adm_fatima', name: 'Fatima Shah', title: 'Sufra operations', level: 'operations' },
+    ],
     accounts: DEMO_LOGINS.map((d, i) => ({ id: `acc_${i}`, email: d.email, passwordHash: hashPassword(DEMO_PASSWORD), role: d.role, actorId: d.actorId, createdAt: ago(60 * 24 * 10), isDemo: true })),
     requests,
     contributions,

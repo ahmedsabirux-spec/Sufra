@@ -16,7 +16,10 @@ import {
   ArrowLeft,
   Globe,
   FlaskConical,
+  Crown,
+  Eye,
 } from 'lucide-react'
+import { accountName, isFounder } from '../lib/founder.ts'
 import { useStore, useSession } from '../lib/store.tsx'
 import { href, navigate } from '../lib/router.tsx'
 import { useT } from '../lib/i18n.ts'
@@ -78,8 +81,10 @@ export function useTabs(): Tab[] {
   }
   const pending = state.organizations.filter((o) => o.verification === 'pending').length
   const issues = state.issues.filter((i) => !i.resolved).length
+  const founder = isFounder(state, session)
   return [
     { to: '/app/admin', label: 'Overview', icon: ListChecks, match: ['admin'] },
+    ...(founder ? [{ to: '/app/manage', label: 'Manage', icon: Crown, match: ['manage'] }] : []),
     { to: '/app/verification', label: 'Verification', icon: ShieldCheck, match: ['verification'], badge: pending },
     { to: '/app/issues', label: 'Issues', icon: AlertOctagon, match: ['issues', 'c'], badge: issues },
     { to: '/app/profile', label: 'Profile', icon: UserRound, match: ['profile', 'install'] },
@@ -111,7 +116,7 @@ export function AppShell({ section, children }: { section: string; children: Rea
             <Avatar name={name} tone={org?.tone ?? '#9A4A22'} size={40} square={!!org} />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{name}</span>
-              <span className="block t-caption !text-on-dark-2">{ROLE_LABEL[session.role]}{org ? ` · ${org.verification === 'verified' ? 'Verified' : org.verification === 'pending' ? 'Verification pending' : 'Verification declined'}` : ''}</span>
+              <span className="block t-caption !text-on-dark-2">{session.role === 'admin' && isFounder(state, session) ? 'Founder · all permissions' : ROLE_LABEL[session.role]}{org ? ` · ${org.verification === 'verified' ? 'Verified' : org.verification === 'pending' ? 'Verification pending' : 'Verification declined'}` : ''}</span>
             </span>
           </a>
         )}
@@ -158,6 +163,7 @@ export function AppShell({ section, children }: { section: string; children: Rea
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
+        <FounderViewBar />
         <NetworkBanner />
         <main id="main" tabIndex={-1} className="flex-1 pb-[calc(84px+env(safe-area-inset-bottom))] lg:pb-12">
           {children}
@@ -188,6 +194,27 @@ export function AppShell({ section, children }: { section: string; children: Rea
         </nav>
       )}
       <Toasts />
+    </div>
+  )
+}
+
+/** Shown while the founder is using the app as another account. */
+function FounderViewBar() {
+  const { session, state, signIn } = useStore()
+  if (!session?.founder) return null
+  const back = () => {
+    signIn('admin', session.founder!.actorId)
+    setTimeout(() => navigate('/app/manage', { replace: true }), 0)
+  }
+  return (
+    <div role="status" className="sticky top-0 z-50 flex flex-wrap items-center gap-x-3 gap-y-1.5 bg-amber px-4 py-2 text-ink sm:px-6">
+      <Eye className="size-4.5 shrink-0" aria-hidden />
+      <p className="min-w-0 flex-1 t-small font-semibold">
+        Founder view: you’re using Sufra as {accountName(state, session.role, session.actorId)}. Anything you do is recorded as this account.
+      </p>
+      <button onClick={back} className="min-h-10 rounded-full bg-evergreen px-4 text-sm font-semibold text-white hover:bg-green">
+        Return to founder
+      </button>
     </div>
   )
 }

@@ -18,7 +18,7 @@ export interface Toast {
 interface Store {
   state: AppState
   session: Session | null
-  signIn: (role: Role, actorId: string) => void
+  signIn: (role: Role, actorId: string, founder?: Session['founder']) => void
   signOut: (expired?: boolean) => void
   sessionExpired: boolean
   network: NetworkSettings
@@ -124,8 +124,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       session,
-      signIn: (role, actorId) => {
-        const s = { role, actorId }
+      signIn: (role, actorId, founder) => {
+        const s: Session = founder ? { role, actorId, founder } : { role, actorId }
         setSession(s)
         setSessionExpired(false)
         writeJSON(SESSION_KEY, s)

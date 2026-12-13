@@ -46,6 +46,8 @@ export interface Account {
   actorId: string
   createdAt: string
   isDemo: boolean
+  /** Set by the founder: the account can't log in until restored. */
+  paused?: { at: string; reason: string }
 }
 
 export interface Donor {
@@ -69,6 +71,8 @@ export interface Admin {
   id: string
   name: string
   title: string
+  /** founder: every permission, including team, accounts and acting on behalf of any account. operations: verification and issues. */
+  level: 'founder' | 'operations'
 }
 
 export type MealType = 'Packed iftar box' | 'Hot meal (bulk)' | 'Dates & water' | 'Fruit & snacks'
@@ -196,4 +200,6 @@ export interface AppState {
 export interface Session {
   role: Role
   actorId: string
+  /** Set while the founder is viewing the app as another account; holds the founder's own session to return to. */
+  founder?: { role: 'admin'; actorId: string }
 }

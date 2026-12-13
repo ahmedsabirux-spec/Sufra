@@ -26,6 +26,7 @@ import { login, registerDonor, registerOrganization, registerVolunteer, decideMe
 import { DEMO_LOGINS, DEMO_PASSWORD } from '../src/lib/seed.ts'
 import { mutate, newKey, resetServer, setNetwork, NetworkError, serverState } from '../src/lib/api.ts'
 import type { AppState } from '../src/lib/types.ts'
+import { isFounder, setAccountPaused, changeVerification, takeDownRequest, founderDecideMembership, addTeamMember } from '../src/lib/founder.ts'
 
 const today = todayIso()
 let passed = 0
@@ -312,6 +313,40 @@ await ok('volunteers see no tasks until approved; an organization approves or de
   if (open) assert.equal(taskAct(s2, open.id, 'accept', 'volunteer', vid).tasks.find((t) => t.id === open.id)!.volunteerId, vid)
   assert.throws(() => applyToOrg(s2, vid, 'org_alnoor'), DomainError)
   assert.throws(() => applyToOrg(s2, vid, 'org_ummah'), /verified/)
+})
+
+await ok('only the founder has founder powers; operations staff are refused', () => {
+  const s0 = seedState()
+  assert.equal(isFounder(s0, { role: 'admin', actorId: 'adm_founder' }), true)
+  assert.equal(isFounder(s0, { role: 'admin', actorId: 'adm_fatima' }), false)
+  assert.throws(() => changeVerification(s0, 'adm_fatima', 'org_alnoor', 'declined', 'Documents expired last month'), /Only the founder/)
+  assert.throws(() => setAccountPaused(s0, 'adm_fatima', s0.accounts[0].id, true, 'Spam pledges'), /Only the founder/)
+})
+await ok('founder pauses and restores an account; a paused account cannot log in; founder cannot pause self', () => {
+  const s0 = seedState()
+  const ayesha = s0.accounts.find((a) => a.email === 'ayesha@demo.sufra')!
+  assert.throws(() => setAccountPaused(s0, 'adm_founder', ayesha.id, true, ''), DomainError)
+  const s1 = setAccountPaused(s0, 'adm_founder', ayesha.id, true, 'Repeated no-shows')
+  assert.throws(() => login(s1, 'ayesha@demo.sufra', DEMO_PASSWORD), /paused/)
+  const s2 = setAccountPaused(s1, 'adm_founder', ayesha.id, false)
+  assert.equal(login(s2, 'ayesha@demo.sufra', DEMO_PASSWORD).actorId, ayesha.actorId)
+  const own = s0.accounts.find((a) => a.actorId === 'adm_founder')!
+  assert.throws(() => setAccountPaused(s0, 'adm_founder', own.id, true, 'testing self'), /own founder/)
+})
+await ok('founder revokes verification (requests hide), takes down a request, decides volunteers and adds team members', () => {
+  const s0 = seedState()
+  const req = s0.requests.find((r) => r.orgId === 'org_alnoor' && r.state === 'active')!
+  const s1 = changeVerification(s0, 'adm_founder', 'org_alnoor', 'pending', 'Re-checking registration after a complaint')
+  assert.equal(isPublic(s1, req), false)
+  const s2 = takeDownRequest(s0, 'adm_founder', req.id, 'Duplicate of another request')
+  assert.equal(s2.requests.find((r) => r.id === req.id)!.state, 'cancelled')
+  const s3 = founderDecideMembership(s0, 'adm_founder', 'org_alnoor', 'vol_zainab', 'approved')
+  assert.equal(s3.volunteers.find((v) => v.id === 'vol_zainab')!.memberships!.find((m) => m.orgId === 'org_alnoor')!.status, 'approved')
+  const s4 = addTeamMember(s0, 'adm_founder', { name: 'New Lead', title: 'Verification lead', email: 'lead@example.com', password: 'longpassword', level: 'operations' })
+  const r = login(s4, 'lead@example.com', 'longpassword')
+  assert.equal(r.role, 'admin')
+  assert.equal(isFounder(s4, r), false)
+  assert.throws(() => addTeamMember(s4, 'adm_founder', { name: 'Dup', title: 'X lead', email: 'lead@example.com', password: 'longpassword', level: 'operations' }), DomainError)
 })
 
 console.log(`\n${passed} checks passed.`)

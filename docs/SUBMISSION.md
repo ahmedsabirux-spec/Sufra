@@ -43,7 +43,8 @@ No waiting for email or approval: every demo account is pre-verified. Password f
 | Organization (pending) | ummah@demo.sufra | See what an unverified organization can and can't do |
 | Volunteer | sana@demo.sufra | Take a collection task, mark picked up and dropped off |
 | Volunteer (awaiting approval) | zainab@demo.sufra | No tasks until Al-Noor approves |
-| Sufra team | fatima@demo.sufra | Review an organization's documents, verify or decline |
+| Founder | founder@demo.sufra | Every permission. **Manage**: pause or restore accounts, open the app as any account, change any organization's verification, take down requests, decide volunteer applications, add team members |
+| Sufra operations | fatima@demo.sufra | Review an organization's documents, verify or decline |
 
 The sign-in screen also lists every demo account as a one-tap button.
 

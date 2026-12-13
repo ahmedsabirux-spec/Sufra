@@ -23,7 +23,7 @@ Built for LaunchGood's **BuildGood Ramadan Buildathon** (Social Good track). Sco
 ```bash
 npm install
 npm run dev          # Vite dev server
-npm test             # 35 domain, account and backend checks (Node 22+, no test framework)
+npm test             # 38 domain, account and backend checks (Node 22+, no test framework)
 npm run build        # type-check + static build in dist/ (Netlify, Replit, Android all use this)
 npm run build:single # one self-contained HTML file in dist-single/ (previews)
 npx cap sync android # copy dist/ into the Android project
@@ -34,7 +34,13 @@ Run `npm test` and `npm run build` before every commit.
 ## Architecture
 
 - **Stack:** Vite, React 18, TypeScript, Tailwind CSS v4, lucide-react, self-hosted Fontsource fonts (Gabarito, Inter, Gulzar, Noto Nastaliq Urdu). Uses a hash router, so any static host works without rewrites.
-- **Business rules:** `src/lib/domain.ts` (requests, contributions, tasks) and `src/lib/accounts.ts` (sign-up, login, organization onboarding, volunteer memberships). These are pure functions and are covered by `tests/journey.test.ts`.
+- **Business rules:** `src/lib/domain.ts` (requests, contributions, tasks), `src/lib/accounts.ts` (sign-up, login, organization onboarding, volunteer memberships) and `src/lib/founder.ts` (founder-only powers). These are pure functions and are covered by `tests/journey.test.ts`.
+- **Roles:**
+  - Donor, organization, volunteer, and Sufra team (`admin`).
+  - A team member's `level` is `operations` (verification and issues) or `founder` (every permission).
+  - The founder's console is `/app/manage` (`src/app/founder.tsx`).
+  - "Open as" stores the founder's own session in `Session.founder`, and `AppShell` shows a "Return to founder" bar while it's set.
+  - Every founder action re-checks `isFounder` in the domain function, not just in the UI.
 - **Backend:** simulated in `src/lib/api.ts` (latency, offline, failure injection, idempotency keys, persisted to `localStorage`). To move to a real backend such as Supabase, replace this one file and keep the domain functions.
 - **Seed data:** `src/lib/seed.ts`. Bump `STATE_VERSION` whenever the data shape changes; this reseeds every browser.
 - **UI:**
