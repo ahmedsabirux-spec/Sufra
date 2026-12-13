@@ -3,10 +3,10 @@
 **Deadline:** Sun 13 Dec 2026, 11:59 PM EST = **Mon 14 Dec, 9:59 AM Pakistan time**. After submitting, do not change the app or the code until winners are announced (judges check).
 
 ## Checklist (from the BuildGood FAQ)
-- [ ] **Public live link** — Replit → Deploy → Static (config is in `.replit`). Paste the `.replit.app` URL below.
+- [x] **Public live link** — Netlify, deployed from GitHub on every push: https://sufra-y49k.netlify.app
 - [ ] **Demo video ≤ 4 minutes** — follow `docs/DEMO_SCRIPT.md` (timed to 4:00). Upload to YouTube (unlisted) or Loom.
-- [ ] **Code link** — the Replit project or a GitHub repo. Commit history starts 7 Dec 2026.
-- [ ] **Test account** — none needed (see "How judges get in").
+- [x] **Code link** — https://github.com/ahmedsabirux-spec/Sufra (Android APK under Releases).
+- [x] **Test account** — one-tap demo accounts on the login screen, password `sufra-demo` (see "How judges get in").
 - [ ] **Tools used** — list below.
 - [ ] **Social Reach (optional bonus)** — links to public posts plus their numbers.
 
@@ -57,16 +57,18 @@ To start fresh: Profile → **Demo tools for judges** → **Reset demo data**.
 All organizations, people and numbers are labelled sample data. No real recipients' identities or addresses are shown.
 
 ## Tools used
-Replit (hosting), Claude by Anthropic (design and code assistant), React 18, TypeScript, Vite, Tailwind CSS v4, lucide-react icons, Fontsource fonts (Gabarito, Inter, Gulzar, Noto Nastaliq Urdu), free-licence stock photos from Freepik, Playwright and axe-core (testing). No paid APIs; data stays in the browser for the demo.
+Netlify (hosting), GitHub Actions (Android build), Capacitor (Android app), Claude by Anthropic (design and code assistant), React 18, TypeScript, Vite, Tailwind CSS v4, lucide-react icons, Fontsource fonts (Gabarito, Inter, Gulzar, Noto Nastaliq Urdu), free-licence stock photos from Freepik, Playwright and axe-core (testing). No paid APIs; data stays in the browser for the demo.
 
 ## What's next
 Move accounts and data to Supabase (auth, Postgres with row-level security, private document storage) so everything syncs across devices; email and push notifications; a store release for Android and iOS.
 
 ## Live link
-<paste after deploying>
+https://sufra-y49k.netlify.app
+
+Android app: https://github.com/ahmedsabirux-spec/Sufra/releases/latest/download/Sufra.apk
 
 ## Video link
 <paste after uploading>
 
 ## Code link
-<paste Replit or GitHub URL>
+https://github.com/ahmedsabirux-spec/Sufra

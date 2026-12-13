@@ -19,7 +19,7 @@ Only confirmed meals count as impact.
 
 | | |
 |---|---|
-| **Web** | Netlify deployment of this repo (open on any phone or laptop; "Add to Home Screen" installs it as an app) |
+| **Web** | **https://sufra-y49k.netlify.app** (open on any phone or laptop; "Add to Home Screen" installs it as an app) |
 | **Android** | [Download Sufra.apk](https://github.com/ahmedsabirux-spec/Sufra/releases/latest/download/Sufra.apk): built automatically from `main` by GitHub Actions. On the phone, open the file and allow "Install unknown apps" when asked. |
 | **Source** | This repository |
 
